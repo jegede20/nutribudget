@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/app", "destination": "/app.html" },
+    { "source": "/signin", "destination": "/signin.html" },
+    { "source": "/signup", "destination": "/signup.html" },
+    { "source": "/profile", "destination": "/profile.html" }
+  ],
+  "cleanUrls": true,
+  "trailingSlash": false
+}

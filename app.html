@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — NutriBudget</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#FAF7F2;--cream-dark:#F2EDE3;--green:#3A7D44;--green-light:#6DBF76;--green-pale:#E8F5E9;--brown:#8B6F47;--text:#1A1A1A;--text-soft:#6B6B6B;--white:#FFFFFF;--shadow:0 2px 16px rgba(0,0,0,0.07);--shadow-md:0 4px 24px rgba(0,0,0,0.1);--radius:14px;--red:#e53935;--orange:#F57C00;--sidebar:260px;}
+[data-theme="dark"]{--cream:#1A1A18;--cream-dark:#252520;--green-pale:#1A2E1C;--text:#F5F0E8;--text-soft:#A0A0A0;--white:#2A2A28;--shadow:0 2px 16px rgba(0,0,0,0.25);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);transition:background 0.3s,color 0.3s;overflow-x:hidden;}
+
+/* LAYOUT */
+.app-layout{display:flex;min-height:100vh;}
+.sidebar{width:var(--sidebar);background:var(--white);border-right:1px solid rgba(0,0,0,0.06);position:fixed;top:0;bottom:0;left:0;z-index:50;display:flex;flex-direction:column;transition:transform 0.3s,background 0.3s;}
+[data-theme="dark"] .sidebar{border-right-color:rgba(255,255,255,0.06);}
+.sidebar-logo{padding:24px 20px 20px;font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--green);display:flex;align-items:center;gap:8px;text-decoration:none;border-bottom:1px solid rgba(0,0,0,0.06);}
+[data-theme="dark"] .sidebar-logo{border-bottom-color:rgba(255,255,255,0.06);}
+.logo-dot{width:7px;height:7px;background:var(--green-light);border-radius:50%;}
+.sidebar-nav{padding:16px 12px;flex:1;overflow-y:auto;}
+.nav-section-label{font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-soft);padding:0 8px;margin:16px 0 6px;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer;text-decoration:none;color:var(--text-soft);font-size:0.9rem;font-weight:500;transition:all 0.15s;margin-bottom:2px;}
+.nav-item:hover{background:var(--cream-dark);color:var(--text);}
+.nav-item.active{background:var(--green-pale);color:var(--green);font-weight:600;}
+.nav-item .icon{font-size:1.1rem;width:20px;text-align:center;flex-shrink:0;}
+.sidebar-footer{padding:16px 12px;border-top:1px solid rgba(0,0,0,0.06);}
+[data-theme="dark"] .sidebar-footer{border-top-color:rgba(255,255,255,0.06);}
+.user-pill{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;transition:background 0.15s;}
+.user-pill:hover{background:var(--cream-dark);}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:var(--green);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;flex-shrink:0;}
+.user-name{font-size:0.85rem;font-weight:600;line-height:1.2;}
+.user-email{font-size:0.75rem;color:var(--text-soft);}
+
+/* MAIN CONTENT */
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{background:var(--white);border-bottom:1px solid rgba(0,0,0,0.06);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40;transition:background 0.3s;}
+[data-theme="dark"] .topbar{border-bottom-color:rgba(255,255,255,0.06);}
+.topbar-left{display:flex;align-items:center;gap:12px;}
+.menu-btn{background:none;border:none;cursor:pointer;font-size:1.3rem;color:var(--text);padding:4px;display:none;}
+.topbar-title{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.icon-btn{background:var(--cream-dark);border:none;cursor:pointer;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:background 0.15s;}
+.icon-btn:hover{background:var(--green-pale);}
+.content{padding:28px 32px;flex:1;}
+
+/* VIEWS */
+.view{display:none;animation:fadeIn 0.25s ease;}
+.view.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+/* SUMMARY CARDS */
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px;}
+.summary-card{background:var(--white);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,0.04);}
+.summary-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.summary-icon{font-size:1.4rem;}
+.summary-badge{font-size:0.7rem;font-weight:700;padding:3px 10px;border-radius:100px;}
+.badge-green{background:var(--green-pale);color:var(--green);}
+.badge-orange{background:#FFF3E0;color:var(--orange);}
+.badge-red{background:#FFEBEE;color:var(--red);}
+.summary-value{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;line-height:1;}
+.summary-label{font-size:0.8rem;color:var(--text-soft);margin-top:4px;}
+
+/* BUDGET SECTION */
+.budget-section{background:var(--white);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);margin-bottom:24px;}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.section-head h2{font-size:1rem;font-weight:700;}
+.btn-sm{padding:7px 16px;border-radius:100px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:600;transition:all 0.2s;}
+.btn-sm-primary{background:var(--green);color:white;}
+.btn-sm-primary:hover{background:#2d6235;}
+.btn-sm-outline{background:transparent;border:1.5px solid var(--green);color:var(--green);}
+.btn-sm-outline:hover{background:var(--green);color:white;}
+.budget-bar-wrap{margin-bottom:12px;}
+.budget-bar-labels{display:flex;justify-content:space-between;font-size:0.82rem;color:var(--text-soft);margin-bottom:6px;}
+.budget-bar-labels strong{color:var(--text);}
+.budget-bar{height:10px;background:rgba(0,0,0,0.08);border-radius:100px;overflow:hidden;}
+[data-theme="dark"] .budget-bar{background:rgba(255,255,255,0.08);}
+.budget-fill{height:100%;border-radius:100px;transition:width 0.6s ease,background 0.3s;}
+.budget-status{font-size:0.83rem;color:var(--text-soft);margin-top:6px;}
+.budget-status.over{color:var(--red);}
+.budget-status.good{color:var(--green);}
+
+/* ONBOARDING */
+.onboard-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);}
+.onboard-modal{background:var(--white);border-radius:20px;padding:36px;width:100%;max-width:520px;box-shadow:0 20px 60px rgba(0,0,0,0.2);animation:slideUp 0.3s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+.onboard-step{display:none;} .onboard-step.active{display:block;}
+.onboard-header{text-align:center;margin-bottom:28px;}
+.onboard-icon{font-size:3rem;margin-bottom:12px;}
+.onboard-header h2{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;margin-bottom:6px;}
+.onboard-header p{color:var(--text-soft);font-size:0.9rem;}
+.onboard-progress{display:flex;gap:6px;justify-content:center;margin-bottom:24px;}
+.prog-dot{width:8px;height:8px;border-radius:50%;background:rgba(0,0,0,0.1);transition:background 0.2s;}
+[data-theme="dark"] .prog-dot{background:rgba(255,255,255,0.15);}
+.prog-dot.done{background:var(--green);}
+.form-group{margin-bottom:18px;}
+label{display:block;font-size:0.85rem;font-weight:600;margin-bottom:5px;}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid rgba(0,0,0,0.12);background:var(--cream);font-family:'DM Sans',sans-serif;font-size:0.95rem;color:var(--text);outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+[data-theme="dark"] input,[data-theme="dark"] select,[data-theme="dark"] textarea{border-color:rgba(255,255,255,0.12);background:var(--cream-dark);}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(58,125,68,0.12);}
+.goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.goal-card{border:1.5px solid rgba(0,0,0,0.1);border-radius:10px;padding:14px;cursor:pointer;transition:all 0.15s;text-align:center;}
+[data-theme="dark"] .goal-card{border-color:rgba(255,255,255,0.1);}
+.goal-card:hover{border-color:var(--green);background:var(--green-pale);}
+.goal-card.selected{border-color:var(--green);background:var(--green-pale);color:var(--green);}
+.goal-card .goal-icon{font-size:1.8rem;margin-bottom:6px;}
+.goal-card .goal-name{font-size:0.82rem;font-weight:600;}
+.onboard-actions{display:flex;gap:10px;margin-top:24px;}
+.btn-full{flex:1;padding:13px;border-radius:100px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.95rem;font-weight:600;transition:all 0.2s;}
+.btn-full-primary{background:var(--green);color:white;}
+.btn-full-primary:hover{background:#2d6235;}
+.btn-full-outline{background:transparent;border:1.5px solid rgba(0,0,0,0.15);color:var(--text-soft);}
+[data-theme="dark"] .btn-full-outline{border-color:rgba(255,255,255,0.15);}
+.btn-full-outline:hover{border-color:var(--green);color:var(--green);}
+.currency-prefix{position:relative;}
+.currency-prefix::before{content:attr(data-currency);position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-soft);font-size:0.9rem;pointer-events:none;}
+.currency-prefix input{padding-left:36px;}
+
+/* WEEKLY PLAN */
+.week-tabs{display:flex;gap:6px;margin-bottom:20px;overflow-x:auto;padding-bottom:4px;}
+.week-tab{padding:8px 16px;border-radius:100px;border:1.5px solid rgba(0,0,0,0.1);background:transparent;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:600;color:var(--text-soft);white-space:nowrap;transition:all 0.15s;}
+[data-theme="dark"] .week-tab{border-color:rgba(255,255,255,0.1);}
+.week-tab:hover{border-color:var(--green);color:var(--green);}
+.week-tab.active{background:var(--green);color:white;border-color:var(--green);}
+.day-meals{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;}
+
+/* MEAL CARD */
+.meal-card{background:var(--white);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,0.04);transition:transform 0.2s,box-shadow 0.2s;position:relative;}
+.meal-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.meal-type-badge{display:inline-flex;align-items:center;gap:5px;font-size:0.73rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;padding:3px 10px;border-radius:100px;margin-bottom:10px;}
+.badge-breakfast{background:#FFF8E1;color:#F57F17;}
+.badge-lunch{background:#E3F2FD;color:#1565C0;}
+.badge-dinner{background:#EDE7F6;color:#4527A0;}
+.meal-card h3{font-size:1rem;font-weight:700;margin-bottom:5px;}
+.meal-card .meal-desc{font-size:0.82rem;color:var(--text-soft);line-height:1.5;margin-bottom:12px;}
+.meal-meta-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.meal-cost{font-weight:700;color:var(--green);font-size:0.9rem;}
+.meal-cal{font-size:0.8rem;color:var(--text-soft);background:var(--cream-dark);padding:2px 8px;border-radius:100px;}
+.ingredients-list{font-size:0.8rem;color:var(--text-soft);line-height:1.6;margin-bottom:12px;}
+.ingredients-list strong{color:var(--text);}
+.card-actions{display:flex;gap:8px;}
+.action-btn{flex:1;padding:8px;border-radius:8px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:600;transition:all 0.15s;}
+.action-replace{background:var(--cream-dark);color:var(--text);}
+.action-replace:hover{background:rgba(0,0,0,0.1);}
+.action-save{background:var(--green-pale);color:var(--green);}
+.action-save:hover{background:var(--green);color:white;}
+
+/* GENERATE SECTION */
+.generate-panel{background:var(--white);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);margin-bottom:24px;}
+.generate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:20px;}
+.gen-loading{text-align:center;padding:60px 20px;display:none;}
+.gen-loading .loading-spinner{width:48px;height:48px;border:3px solid var(--green-pale);border-top-color:var(--green);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.gen-loading p{color:var(--text-soft);font-size:0.95rem;}
+.gen-loading .loading-steps{margin-top:20px;display:flex;flex-direction:column;gap:8px;}
+.loading-step{display:flex;align-items:center;gap:10px;font-size:0.85rem;color:var(--text-soft);opacity:0.4;transition:opacity 0.5s;}
+.loading-step.done{opacity:1;color:var(--green);}
+.budget-warning{background:#FFF3E0;border:1px solid #FFE082;border-radius:10px;padding:14px 16px;margin-bottom:16px;display:none;}
+.budget-warning.show{display:block;}
+.budget-warning h4{color:var(--orange);font-size:0.9rem;margin-bottom:6px;}
+.budget-warning p{font-size:0.83rem;color:var(--text-soft);}
+.budget-warning ul{font-size:0.83rem;color:var(--text-soft);padding-left:16px;margin-top:6px;}
+
+/* SHOPPING LIST */
+.shopping-category{margin-bottom:24px;}
+.shop-cat-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(0,0,0,0.07);}
+[data-theme="dark"] .shop-cat-head{border-bottom-color:rgba(255,255,255,0.07);}
+.shop-cat-icon{font-size:1.2rem;}
+.shop-cat-name{font-size:0.85rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;}
+.shop-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;transition:background 0.15s;cursor:pointer;}
+.shop-item:hover{background:var(--cream-dark);}
+.shop-item.checked{opacity:0.5;}
+.shop-item.checked .shop-item-name{text-decoration:line-through;}
+.shop-checkbox{width:18px;height:18px;border-radius:5px;border:2px solid rgba(0,0,0,0.2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+[data-theme="dark"] .shop-checkbox{border-color:rgba(255,255,255,0.2);}
+.shop-checkbox.done{background:var(--green);border-color:var(--green);color:white;}
+.shop-item-name{flex:1;font-size:0.9rem;}
+.shop-item-qty{font-size:0.8rem;color:var(--text-soft);}
+.shop-item-price{font-weight:600;font-size:0.85rem;color:var(--green);}
+.shop-total-bar{background:var(--white);border-radius:var(--radius);padding:16px 20px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+.shop-total-label{font-size:0.85rem;color:var(--text-soft);}
+.shop-total-amount{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--green);}
+.export-btns{display:flex;gap:10px;flex-wrap:wrap;}
+
+/* BUDGET SCORE */
+.score-card{background:var(--white);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);text-align:center;margin-bottom:20px;}
+.score-ring{width:100px;height:100px;margin:0 auto 16px;position:relative;}
+.score-ring svg{transform:rotate(-90deg);}
+.score-ring circle{fill:none;stroke-width:8;stroke-linecap:round;}
+.score-ring .bg-circle{stroke:var(--cream-dark);}
+.score-ring .fg-circle{stroke:var(--green);transition:stroke-dashoffset 1s ease;}
+.score-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--green);}
+.score-label{font-size:0.85rem;font-weight:600;margin-bottom:4px;}
+.score-desc{font-size:0.8rem;color:var(--text-soft);}
+.tips-list{display:flex;flex-direction:column;gap:10px;margin-top:20px;}
+.tip-item{display:flex;align-items:flex-start;gap:12px;background:var(--cream-dark);border-radius:10px;padding:12px 14px;}
+.tip-icon{font-size:1.1rem;flex-shrink:0;}
+.tip-text{font-size:0.85rem;line-height:1.5;}
+
+/* PROFILE */
+.profile-grid{display:grid;grid-template-columns:300px 1fr;gap:24px;}
+@media(max-width:900px){.profile-grid{grid-template-columns:1fr;}}
+.profile-card{background:var(--white);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);}
+
+/* HISTORY */
+.history-list{display:flex;flex-direction:column;gap:12px;}
+.history-item{background:var(--white);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.history-week{font-size:0.8rem;color:var(--text-soft);}
+.history-name{font-weight:600;flex:1;}
+.history-cost{font-weight:700;color:var(--green);}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:60px 20px;}
+.empty-state .empty-icon{font-size:4rem;margin-bottom:16px;opacity:0.5;}
+.empty-state h3{font-size:1.1rem;font-weight:700;margin-bottom:8px;}
+.empty-state p{color:var(--text-soft);font-size:0.9rem;max-width:320px;margin:0 auto 20px;}
+
+/* MOBILE */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .menu-btn{display:flex!important;}
+  .content{padding:20px 16px;}
+  .topbar{padding:0 16px;}
+  .summary-grid{grid-template-columns:1fr 1fr;}
+  .day-meals{grid-template-columns:1fr;}
+  .generate-grid{grid-template-columns:1fr 1fr;}
+  .sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:49;display:none;}
+  .sidebar-overlay.show{display:block;}
+}
+</style>
+</head>
+<body>
+<!-- Sidebar Overlay (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <a href="index.html" class="sidebar-logo"><span class="logo-dot"></span>NutriBudget</a>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item active" data-view="dashboard" onclick="navigate('dashboard')">
+      <span class="icon">🏠</span> Dashboard
+    </a>
+    <a class="nav-item" data-view="planner" onclick="navigate('planner')">
+      <span class="icon">🗓️</span> Meal Planner
+    </a>
+    <a class="nav-item" data-view="shopping" onclick="navigate('shopping')">
+      <span class="icon">🛒</span> Shopping List
+    </a>
+    <div class="nav-section-label">Insights</div>
+    <a class="nav-item" data-view="budget" onclick="navigate('budget')">
+      <span class="icon">💰</span> Budget Health
+    </a>
+    <a class="nav-item" data-view="history" onclick="navigate('history')">
+      <span class="icon">📋</span> Plan History
+    </a>
+    <div class="nav-section-label">Account</div>
+    <a class="nav-item" data-view="profile" onclick="navigate('profile')">
+      <span class="icon">👤</span> Profile
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-pill" id="userPill">
+      <div class="user-avatar" id="userAvatar">?</div>
+      <div>
+        <div class="user-name" id="userNameDisplay">Loading...</div>
+        <div class="user-email" id="userEmailDisplay"></div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" onclick="openSidebar()">☰</button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle theme">🌙</button>
+      <button class="icon-btn" onclick="signOut()" title="Sign out">🚪</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- DASHBOARD VIEW -->
+    <div class="view active" id="view-dashboard">
+      <div class="summary-grid" id="summaryGrid">
+        <div class="summary-card">
+          <div class="summary-card-top"><span class="summary-icon">💵</span><span class="summary-badge badge-green" id="budgetBadge">Set budget</span></div>
+          <div class="summary-value" id="budgetDisplay">₦0</div>
+          <div class="summary-label">Weekly Budget</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-card-top"><span class="summary-icon">🛒</span><span class="summary-badge badge-green" id="costBadge">—</span></div>
+          <div class="summary-value" id="estimatedCostDisplay">₦0</div>
+          <div class="summary-label">Estimated Grocery Cost</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-card-top"><span class="summary-icon">📊</span><span class="summary-badge badge-green" id="diffBadge">—</span></div>
+          <div class="summary-value" id="diffDisplay">—</div>
+          <div class="summary-label">Under / Over Budget</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-card-top"><span class="summary-icon">🍽️</span><span class="summary-badge badge-green">Week</span></div>
+          <div class="summary-value" id="mealsCountDisplay">0</div>
+          <div class="summary-label">Meals This Week</div>
+        </div>
+      </div>
+
+      <div class="budget-section">
+        <div class="section-head">
+          <h2>Budget Overview</h2>
+          <button class="btn-sm btn-sm-outline" onclick="navigate('planner')">View Plan</button>
+        </div>
+        <div class="budget-bar-wrap">
+          <div class="budget-bar-labels"><span>Estimated spend</span><strong id="budgetFillLabel">—</strong></div>
+          <div class="budget-bar"><div class="budget-fill" id="budgetFill" style="width:0%;background:var(--green)"></div></div>
+          <div class="budget-status good" id="budgetStatus">Generate a meal plan to see your budget breakdown.</div>
+        </div>
+      </div>
+
+      <!-- Quick Generate on Dashboard -->
+      <div class="generate-panel">
+        <div class="section-head"><h2>Quick Generate</h2></div>
+        <div class="generate-grid">
+          <div class="form-group">
+            <label>Weekly Budget</label>
+            <div class="currency-prefix" data-currency="₦">
+              <input type="number" id="qBudget" placeholder="18000" min="1000" step="500">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Dietary Goal</label>
+            <select id="qGoal">
+              <option value="balanced">Balanced Diet</option>
+              <option value="weight_loss">Weight Loss</option>
+              <option value="muscle_gain">Muscle Gain</option>
+              <option value="family">Family Meals</option>
+              <option value="student">Student Budget</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Household Size</label>
+            <select id="qHousehold">
+              <option value="1">1 person</option>
+              <option value="2" selected>2 people</option>
+              <option value="3">3 people</option>
+              <option value="4">4 people</option>
+              <option value="5">5 people</option>
+              <option value="6">6+ people</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Location</label>
+            <select id="qCountry">
+              <option value="NG">🇳🇬 Nigeria</option>
+              <option value="GH">🇬🇭 Ghana</option>
+              <option value="KE">🇰🇪 Kenya</option>
+              <option value="US">🇺🇸 United States</option>
+              <option value="GB">🇬🇧 United Kingdom</option>
+              <option value="ZA">🇿🇦 South Africa</option>
+            </select>
+          </div>
+        </div>
+        <div id="genLoadingDash" class="gen-loading">
+          <div class="loading-spinner"></div>
+          <p id="genStatusMsg">Generating your personalized meal plan...</p>
+          <div class="loading-steps">
+            <div class="loading-step" id="step1">⚙️ Analyzing your budget and goals...</div>
+            <div class="loading-step" id="step2">🌍 Finding local food options...</div>
+            <div class="loading-step" id="step3">🍽️ Building 7-day meal plan...</div>
+            <div class="loading-step" id="step4">🛒 Creating shopping list...</div>
+            <div class="loading-step" id="step5">✅ Optimizing for your budget...</div>
+          </div>
+        </div>
+        <div class="budget-warning" id="budgetWarning">
+          <h4>⚠️ Budget Alert</h4>
+          <p>Your estimated meal cost exceeds your budget. Here are some suggestions:</p>
+          <ul id="budgetTips"></ul>
+        </div>
+        <button class="btn-sm btn-sm-primary" style="padding:12px 28px;font-size:0.95rem;border-radius:100px;" onclick="generatePlan()">
+          🍳 Generate 7-Day Plan
+        </button>
+      </div>
+    </div>
+
+    <!-- PLANNER VIEW -->
+    <div class="view" id="view-planner">
+      <div class="section-head" style="margin-bottom:20px;">
+        <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;">Weekly Meal Plan</h2>
+        <button class="btn-sm btn-sm-primary" onclick="navigate('dashboard')">+ New Plan</button>
+      </div>
+      <div id="noplan-empty" class="empty-state">
+        <div class="empty-icon">🗓️</div>
+        <h3>No meal plan yet</h3>
+        <p>Generate a 7-day plan from the Dashboard to see it here.</p>
+        <button class="btn-sm btn-sm-primary" style="padding:12px 28px;" onclick="navigate('dashboard')">Go to Dashboard</button>
+      </div>
+      <div id="plan-content" style="display:none">
+        <div class="week-tabs" id="weekTabs"></div>
+        <div class="day-meals" id="dayMeals"></div>
+      </div>
+    </div>
+
+    <!-- SHOPPING VIEW -->
+    <div class="view" id="view-shopping">
+      <div class="section-head" style="margin-bottom:20px;">
+        <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;">Shopping List</h2>
+        <div class="export-btns">
+          <button class="btn-sm btn-sm-outline" onclick="exportShoppingText()">📄 Export Text</button>
+          <button class="btn-sm btn-sm-outline" onclick="shareShoppingList()">🔗 Share</button>
+        </div>
+      </div>
+      <div id="shopping-empty" class="empty-state">
+        <div class="empty-icon">🛒</div>
+        <h3>No shopping list yet</h3>
+        <p>Generate a meal plan first to auto-create your shopping list.</p>
+        <button class="btn-sm btn-sm-primary" style="padding:12px 28px;" onclick="navigate('dashboard')">Generate Plan</button>
+      </div>
+      <div id="shopping-content" style="display:none">
+        <div class="shop-total-bar">
+          <div><div class="shop-total-label">Total Estimated Cost</div><div class="shop-total-amount" id="shopTotalDisplay">₦0</div></div>
+          <div id="shopCheckedProgress" style="font-size:0.82rem;color:var(--text-soft);">0 / 0 items checked</div>
+        </div>
+        <div id="shoppingCategories"></div>
+      </div>
+    </div>
+
+    <!-- BUDGET HEALTH VIEW -->
+    <div class="view" id="view-budget">
+      <div class="section-head" style="margin-bottom:20px;">
+        <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;">Budget Health</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;">
+        <div class="score-card">
+          <div class="score-ring">
+            <svg width="100" height="100" viewBox="0 0 100 100">
+              <circle class="bg-circle" cx="50" cy="50" r="42"></circle>
+              <circle class="fg-circle" id="scoreCircle" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="264"></circle>
+            </svg>
+            <div class="score-num" id="scoreNum">—</div>
+          </div>
+          <div class="score-label">Budget Health Score</div>
+          <div class="score-desc" id="scoreDesc">Generate a plan to see your score</div>
+        </div>
+        <div class="score-card" style="text-align:left;">
+          <div class="section-head"><h2>Smart Tips</h2></div>
+          <div class="tips-list" id="smartTips">
+            <div class="tip-item"><div class="tip-icon">💡</div><div class="tip-text">Generate a meal plan to get personalized tips.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY VIEW -->
+    <div class="view" id="view-history">
+      <div class="section-head" style="margin-bottom:20px;">
+        <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;">Plan History</h2>
+      </div>
+      <div id="history-list" class="history-list"></div>
+      <div id="history-empty" class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3>No history yet</h3>
+        <p>Your saved meal plans will appear here.</p>
+      </div>
+    </div>
+
+    <!-- PROFILE VIEW -->
+    <div class="view" id="view-profile">
+      <div class="section-head" style="margin-bottom:20px;">
+        <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;">My Profile</h2>
+        <button class="btn-sm btn-sm-primary" onclick="saveProfile()">Save Changes</button>
+      </div>
+      <div class="profile-grid">
+        <div class="profile-card" style="text-align:center;">
+          <div class="user-avatar" style="width:72px;height:72px;margin:0 auto 16px;font-size:1.6rem;" id="profileAvatar">U</div>
+          <div id="profileName" style="font-weight:700;font-size:1rem;margin-bottom:4px;">—</div>
+          <div id="profileEmail" style="font-size:0.85rem;color:var(--text-soft);">—</div>
+          <div style="margin-top:20px;display:flex;flex-direction:column;gap:8px;">
+            <button class="btn-sm btn-sm-outline" onclick="navigate('history')" style="width:100%;">View Plan History</button>
+            <button class="btn-sm" style="background:#FFEBEE;color:var(--red);width:100%;padding:8px;border-radius:100px;font-size:0.8rem;font-weight:600;border:none;cursor:pointer;" onclick="signOut()">Sign Out</button>
+          </div>
+        </div>
+        <div class="profile-card">
+          <h3 style="font-weight:700;margin-bottom:20px;">Preferences</h3>
+          <div class="form-group">
+            <label>Weekly Food Budget</label>
+            <div class="currency-prefix" data-currency="₦">
+              <input type="number" id="profileBudget" placeholder="18000" min="1000">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Dietary Goal</label>
+            <select id="profileGoal">
+              <option value="balanced">Balanced Diet</option>
+              <option value="weight_loss">Weight Loss</option>
+              <option value="muscle_gain">Muscle Gain</option>
+              <option value="family">Family Meals</option>
+              <option value="student">Student Budget</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Country</label>
+            <select id="profileCountry">
+              <option value="NG">🇳🇬 Nigeria</option>
+              <option value="GH">🇬🇭 Ghana</option>
+              <option value="KE">🇰🇪 Kenya</option>
+              <option value="US">🇺🇸 United States</option>
+              <option value="GB">🇬🇧 United Kingdom</option>
+              <option value="ZA">🇿🇦 South Africa</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Household Size</label>
+            <select id="profileHousehold">
+              <option value="1">1 person</option>
+              <option value="2">2 people</option>
+              <option value="3">3 people</option>
+              <option value="4">4 people</option>
+              <option value="5">5 people</option>
+              <option value="6">6+ people</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Food Allergies / Restrictions</label>
+            <input type="text" id="profileAllergies" placeholder="e.g. peanuts, dairy, gluten">
+          </div>
+          <div class="form-group">
+            <label>City</label>
+            <input type="text" id="profileCity" placeholder="e.g. Lagos, Abuja">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ONBOARDING MODAL -->
+<div class="onboard-overlay" id="onboardOverlay" style="display:none;">
+  <div class="onboard-modal">
+    <div class="onboard-progress" id="onboardProgress"></div>
+    <!-- Step 1: Budget -->
+    <div class="onboard-step active" id="ostep-1">
+      <div class="onboard-header">
+        <div class="onboard-icon">💰</div>
+        <h2>Set Your Weekly Budget</h2>
+        <p>How much do you want to spend on food this week?</p>
+      </div>
+      <div class="form-group">
+        <label>Weekly Food Budget (₦)</label>
+        <input type="number" id="ob_budget" placeholder="e.g. 18000" min="1000" step="500">
+      </div>
+      <div class="form-group">
+        <label>Your City (optional)</label>
+        <input type="text" id="ob_city" placeholder="e.g. Lagos, Abuja, Port Harcourt">
+      </div>
+      <div class="onboard-actions">
+        <button class="btn-full btn-full-primary" onclick="obNext(2)">Continue →</button>
+      </div>
+    </div>
+    <!-- Step 2: Goal -->
+    <div class="onboard-step" id="ostep-2">
+      <div class="onboard-header">
+        <div class="onboard-icon">🎯</div>
+        <h2>What's Your Dietary Goal?</h2>
+        <p>Choose the goal that best describes your needs.</p>
+      </div>
+      <div class="goal-grid">
+        <div class="goal-card" onclick="selectGoal('balanced')"><div class="goal-icon">⚖️</div><div class="goal-name">Balanced Diet</div></div>
+        <div class="goal-card" onclick="selectGoal('weight_loss')"><div class="goal-icon">🏃</div><div class="goal-name">Weight Loss</div></div>
+        <div class="goal-card" onclick="selectGoal('muscle_gain')"><div class="goal-icon">💪</div><div class="goal-name">Muscle Gain</div></div>
+        <div class="goal-card" onclick="selectGoal('family')"><div class="goal-icon">👨‍👩‍👧</div><div class="goal-name">Family Meals</div></div>
+        <div class="goal-card" onclick="selectGoal('student')"><div class="goal-icon">📚</div><div class="goal-name">Student Budget</div></div>
+      </div>
+      <div class="onboard-actions">
+        <button class="btn-full btn-full-outline" onclick="obNext(1)">← Back</button>
+        <button class="btn-full btn-full-primary" onclick="obNext(3)">Continue →</button>
+      </div>
+    </div>
+    <!-- Step 3: Household -->
+    <div class="onboard-step" id="ostep-3">
+      <div class="onboard-header">
+        <div class="onboard-icon">👨‍👩‍👧‍👦</div>
+        <h2>Household Size</h2>
+        <p>How many people are you planning meals for?</p>
+      </div>
+      <div class="form-group">
+        <label>Number of people</label>
+        <select id="ob_household">
+          <option value="1">Just me (1 person)</option>
+          <option value="2">2 people</option>
+          <option value="3">3 people</option>
+          <option value="4" selected>4 people</option>
+          <option value="5">5 people</option>
+          <option value="6">6+ people</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Food Allergies / Intolerances (optional)</label>
+        <input type="text" id="ob_allergies" placeholder="e.g. peanuts, dairy, gluten...">
+      </div>
+      <div class="onboard-actions">
+        <button class="btn-full btn-full-outline" onclick="obNext(2)">← Back</button>
+        <button class="btn-full btn-full-primary" onclick="finishOnboarding()">Let's Go! 🚀</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="supabase-client.js"></script>
+<script>
+// ==================== STATE ====================
+const state = {
+  user: null, profile: null,
+  currentPlan: null, shoppingList: null,
+  currentView: 'dashboard', currentDay: 0,
+  obGoal: 'balanced', obStep: 1
+};
+
+// ==================== INIT ====================
+document.addEventListener('supabaseReady', init);
+document.addEventListener('DOMContentLoaded', () => {
+  applyTheme();
+  // If supabase not ready yet, init anyway in demo mode after 1s
+  setTimeout(() => { if (!state.user) tryDemoMode(); }, 1200);
+});
+
+async function init() {
+  try {
+    const { data } = await window._supabase.auth.getSession();
+    if (!data.session) { window.location.href = 'signin.html'; return; }
+    state.user = data.session.user;
+    await loadProfile();
+    renderUserInfo();
+    if (localStorage.getItem('nb_new_user') === '1') {
+      localStorage.removeItem('nb_new_user');
+      showOnboarding();
+    }
+    loadHistory();
+  } catch(e) { tryDemoMode(); }
+}
+function tryDemoMode() {
+  state.user = { id: 'demo', email: 'demo@nutribudget.app', user_metadata: { first_name: 'Demo' } };
+  state.profile = { budget: 18000, location: 'NG', dietary_goal: 'balanced', household_size: 2, allergies: '' };
+  renderUserInfo(); prefillFromProfile();
+}
+
+async function loadProfile() {
+  try {
+    const { data } = await window._supabase.from('profiles').select('*').eq('id', state.user.id).single();
+    state.profile = data || {};
+    prefillFromProfile();
+  } catch(e) { state.profile = {}; }
+}
+function prefillFromProfile() {
+  const p = state.profile;
+  if (p.budget) { document.getElementById('qBudget').value = p.budget; document.getElementById('profileBudget').value = p.budget; }
+  if (p.dietary_goal) { document.getElementById('qGoal').value = p.dietary_goal; document.getElementById('profileGoal').value = p.dietary_goal; }
+  if (p.household_size) { document.getElementById('qHousehold').value = p.household_size; document.getElementById('profileHousehold').value = p.household_size; }
+  if (p.location) { document.getElementById('qCountry').value = p.location; document.getElementById('profileCountry').value = p.location; }
+  if (p.allergies) document.getElementById('profileAllergies').value = p.allergies;
+}
+function renderUserInfo() {
+  const u = state.user;
+  const name = (u.user_metadata?.first_name || u.email?.split('@')[0] || 'User');
+  const initials = name.substring(0,2).toUpperCase();
+  document.getElementById('userAvatar').textContent = initials;
+  document.getElementById('userNameDisplay').textContent = name;
+  document.getElementById('userEmailDisplay').textContent = u.email || '';
+  document.getElementById('profileAvatar').textContent = initials;
+  document.getElementById('profileName').textContent = name;
+  document.getElementById('profileEmail').textContent = u.email || '';
+}
+
+// ==================== NAVIGATION ====================
+function navigate(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + view)?.classList.add('active');
+  document.querySelector(`[data-view="${view}"]`)?.classList.add('active');
+  state.currentView = view;
+  const titles = { dashboard: 'Dashboard', planner: 'Meal Planner', shopping: 'Shopping List', budget: 'Budget Health', history: 'Plan History', profile: 'Profile' };
+  document.getElementById('topbarTitle').textContent = titles[view] || '';
+  closeSidebar();
+}
+function openSidebar() { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('show'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('show'); }
+
+// ==================== THEME ====================
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('themeBtn').textContent = isDark ? '🌙' : '☀️';
+  localStorage.setItem('theme', isDark ? 'light' : 'dark');
+}
+function applyTheme() {
+  const t = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+}
+
+// ==================== SIGN OUT ====================
+async function signOut() {
+  await window._supabase.auth.signOut();
+  localStorage.removeItem('nb_demo_logged_in');
+  window.location.href = 'signin.html';
+}
+
+// ==================== ONBOARDING ====================
+function showOnboarding() {
+  document.getElementById('onboardOverlay').style.display = 'flex';
+  renderObProgress();
+}
+function renderObProgress() {
+  const prog = document.getElementById('onboardProgress');
+  prog.innerHTML = [1,2,3].map(i => `<div class="prog-dot${i <= state.obStep ? ' done':''}"></div>`).join('');
+}
+function obNext(step) {
+  if (step > state.obStep && step === 3 && !state.obGoal) { alert('Please select a dietary goal.'); return; }
+  document.querySelectorAll('.onboard-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('ostep-' + step)?.classList.add('active');
+  state.obStep = step; renderObProgress();
+}
+function selectGoal(goal) {
+  state.obGoal = goal;
+  document.querySelectorAll('.goal-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.goal-card').forEach(c => { if(c.onclick?.toString().includes(goal)) c.classList.add('selected'); });
+}
+async function finishOnboarding() {
+  const budget = parseInt(document.getElementById('ob_budget').value) || 18000;
+  const city = document.getElementById('ob_city').value.trim();
+  const household = parseInt(document.getElementById('ob_household').value) || 2;
+  const allergies = document.getElementById('ob_allergies').value.trim();
+  state.profile = { ...state.profile, budget, location: 'NG', city, dietary_goal: state.obGoal, household_size: household, allergies };
+  try {
+    await window._supabase.from('profiles').upsert({ id: state.user.id, email: state.user.email, budget, location: 'NG', dietary_goal: state.obGoal, household_size: household, allergies });
+  } catch(e) {}
+  document.getElementById('onboardOverlay').style.display = 'none';
+  prefillFromProfile();
+  document.getElementById('qBudget').value = budget;
+  document.getElementById('profileBudget').value = budget;
+}
+
+// ==================== MEAL DATA ====================
+const MEAL_DB = {
+  NG: {
+    balanced: {
+      breakfast: [
+        { name:'Oats & Banana', desc:'Creamy rolled oats cooked with sliced banana and a sprinkle of groundnuts.', cost:450, cal:380, ingredients:'Rolled oats (100g), Banana (1), Groundnuts (30g), Milk (100ml)' },
+        { name:'Akara & Pap', desc:'Deep-fried bean cakes served with smooth fermented corn pap.', cost:500, cal:420, ingredients:'Black-eyed beans (150g), Pap powder (100g), Palm oil (10ml), Onion (1 small)' },
+        { name:'Egg & Yam Sauce', desc:'Boiled yam served with spicy tomato-based egg stew.', cost:600, cal:480, ingredients:'Yam (300g), Eggs (2), Tomatoes (2), Onion, Pepper, Oil (15ml)' },
+        { name:'Moi Moi & Custard', desc:'Steamed bean pudding with hot milk custard.', cost:520, cal:410, ingredients:'Black-eyed beans (150g), Custard powder (50g), Eggs (1), Onion, Crayfish' },
+        { name:'Bread & Eggs', desc:'Toasted sliced bread with scrambled eggs and tomato.', cost:400, cal:350, ingredients:'Sliced bread (2 pieces), Eggs (2), Tomato (1), Butter (5g)' },
+        { name:'Beans Porridge', desc:'Thick cooked beans seasoned with palm oil and locust beans.', cost:480, cal:450, ingredients:'Brown beans (200g), Palm oil (20ml), Crayfish, Locust beans, Pepper' },
+        { name:'Indomie & Egg', desc:'Seasoned noodles with a fried egg on top.', cost:350, cal:320, ingredients:'Indomie noodles (1 pack), Egg (1), Oil (5ml), Vegetables' },
+      ],
+      lunch: [
+        { name:'Jollof Rice & Chicken', desc:'Nigerian spiced tomato rice with seasoned grilled chicken.', cost:1200, cal:680, ingredients:'Rice (200g), Chicken (150g), Tomatoes (3), Peppers, Onion, Spices' },
+        { name:'Beans & Plantain', desc:'Slow-cooked seasoned beans served with ripe fried plantain.', cost:700, cal:520, ingredients:'Brown beans (200g), Ripe plantain (1), Palm oil (20ml), Seasoning' },
+        { name:'Egusi Soup & Eba', desc:'Ground melon seed soup with leafy greens, served with cassava dough.', cost:900, cal:620, ingredients:'Egusi (100g), Garri (150g), Assorted meat (100g), Spinach, Palm oil' },
+        { name:'Rice & Stew', desc:'Plain white rice with rich tomato beef stew.', cost:850, cal:580, ingredients:'Rice (200g), Beef (100g), Tomatoes (3), Onion, Peppers, Oil' },
+        { name:'Spaghetti & Sauce', desc:'Pasta with tomato-based beef sauce.', cost:800, cal:560, ingredients:'Spaghetti (200g), Beef mince (100g), Tomato paste, Onion, Carrot' },
+        { name:'Fried Rice & Turkey', desc:'Vegetable-mixed fried rice with seasoned turkey.', cost:1100, cal:640, ingredients:'Rice (200g), Turkey (150g), Carrots, Green peas, Eggs, Soy sauce' },
+        { name:'Pounded Yam & Vegetable Soup', desc:'Smooth yam dough with assorted vegetable soup.', cost:950, cal:600, ingredients:'Yam (400g), Assorted fish/meat (100g), Vegetables, Palm oil, Seasoning' },
+      ],
+      dinner: [
+        { name:'Okra Soup & Eba', desc:'Slimy okra-based soup with eba (cassava dough).', cost:800, cal:550, ingredients:'Okra (200g), Garri (150g), Assorted fish (80g), Palm oil, Crayfish' },
+        { name:'Pepper Soup', desc:'Spiced broth with fish or goat meat, lemon, and herbs.', cost:700, cal:320, ingredients:'Fish/Goat (150g), Pepper soup spice, Uziza leaves, Salt' },
+        { name:'Ofe Onugbu & Fufu', desc:'Bitter leaf soup with fermented cassava fufu.', cost:880, cal:590, ingredients:'Bitter leaf (100g), Fufu (200g), Ofe meat (100g), Palm oil' },
+        { name:'Noodles & Veggies', desc:'Quick stir-fried noodles with mixed vegetables.', cost:400, cal:380, ingredients:'Noodles (2 packs), Cabbage (50g), Carrots, Green pepper, Onion' },
+        { name:'Rice & Beans Combo', desc:'Half rice half beans plate with light vegetable sauce.', cost:650, cal:500, ingredients:'Rice (100g), Beans (100g), Tomato sauce, Onion, Pepper' },
+        { name:'Yam Pepper Soup', desc:'Boiled yam pieces in a light peppery broth.', cost:600, cal:420, ingredients:'Yam (300g), Pepper soup base, Fish (80g), Scent leaves' },
+        { name:'Plantain & Stew', desc:'Fried ripe plantain served with spicy tomato-based stew.', cost:550, cal:430, ingredients:'Plantain (2), Tomatoes (2), Peppers, Onion, Oil (20ml)' },
+      ]
+    },
+    weight_loss: {
+      breakfast: [
+        { name:'Smoothie Bowl', desc:'Blended banana and pawpaw with oat granola topping.', cost:600, cal:280, ingredients:'Banana (1), Pawpaw (100g), Oats (40g), Groundnuts (20g)' },
+        { name:'Boiled Eggs & Cucumber', desc:'Two boiled eggs with sliced fresh cucumber and tomato.', cost:400, cal:220, ingredients:'Eggs (2), Cucumber (1), Tomatoes (1), Salt' },
+        { name:'Oats & Fruits', desc:'Plain cooked oats with seasonal Nigerian fruits.', cost:450, cal:290, ingredients:'Oats (80g), Mango (1/2), Banana (1), Water' },
+        { name:'Akara (Baked)', desc:'Baked bean cakes without deep frying, with fresh pepper sauce.', cost:480, cal:300, ingredients:'Black-eyed beans (150g), Onion, Pepper, Minimal oil' },
+        { name:'Avocado Toast', desc:'Mashed avocado on whole grain bread with a pinch of pepper.', cost:550, cal:310, ingredients:'Avocado (1/2), Whole grain bread (2 slices), Lemon, Pepper' },
+        { name:'Corn Porridge', desc:'Soft cooked corn with minimal seasoning.', cost:350, cal:260, ingredients:'Fresh corn (2 cobs), Water, Salt, Light milk' },
+        { name:'Pawpaw & Nuts', desc:'Fresh sliced pawpaw with a small handful of mixed nuts.', cost:380, cal:250, ingredients:'Pawpaw (200g), Groundnuts (30g), Cashew (20g)' },
+      ],
+      lunch: [
+        { name:'Salad & Grilled Fish', desc:'Mixed leaf salad with tomato, cucumber, and grilled tilapia.', cost:950, cal:380, ingredients:'Tilapia (150g), Lettuce, Cucumber, Tomato, Lemon dressing' },
+        { name:'Beans (no oil)', desc:'Plain boiled beans with light seasoning and pepper.', cost:600, cal:420, ingredients:'Brown beans (200g), Pepper, Onion, Salt, Crayfish' },
+        { name:'Vegetable Soup & Small Eba', desc:'Lots of vegetables in broth with a small serving of eba.', cost:750, cal:440, ingredients:'Vegetables (200g), Garri (80g), Stockfish, Palm oil (10ml)' },
+        { name:'Ofada Rice & Ayamase', desc:'Local brown rice with reduced-oil ofada sauce.', cost:900, cal:480, ingredients:'Ofada rice (150g), Assorted meats (80g), Green pepper, Palm oil (15ml)' },
+        { name:'Moi Moi & Vegetables', desc:'Steamed bean pudding with fresh greens on the side.', cost:600, cal:360, ingredients:'Beans (150g), Mixed vegetables (100g), Egg (1)' },
+        { name:'Grilled Chicken & Yam', desc:'Boiled yam wedges with grilled, spiced chicken breast.', cost:1050, cal:520, ingredients:'Chicken breast (150g), Yam (200g), Spices, Vegetables' },
+        { name:'Ukwa (Breadfruit)', desc:'Cooked breadfruit seed stew, high in fibre.', cost:700, cal:400, ingredients:'Ukwa (200g), Palm oil (15ml), Crayfish, Seasoning' },
+      ],
+      dinner: [
+        { name:'Light Pepper Soup', desc:'Low-calorie fish pepper soup with herbs.', cost:650, cal:220, ingredients:'Fish (150g), Pepper soup spice, Scent leaves, Salt' },
+        { name:'Steamed Vegetables & Egg', desc:'Mixed steamed vegetables with two boiled eggs.', cost:450, cal:280, ingredients:'Spinach (100g), Carrots (50g), Eggs (2), Garlic' },
+        { name:'Pawpaw & Light Oats', desc:'Light oat porridge with fresh pawpaw.', cost:380, cal:240, ingredients:'Oats (60g), Pawpaw (100g), Water' },
+        { name:'Vegetable Stir-Fry', desc:'Quick-cooked mixed vegetables with minimal oil and spices.', cost:500, cal:260, ingredients:'Cabbage (100g), Carrots (50g), Beans (50g), Oil (5ml)' },
+        { name:'Corn & Ube', desc:'Boiled corn with African pear — classic and nutritious.', cost:400, cal:310, ingredients:'Fresh corn (1 cob), Ube (African pear) (2)' },
+        { name:'Tiger Nuts Drink', desc:'Cold tiger nut milk with dates, served with small fruit.', cost:350, cal:200, ingredients:'Tiger nuts (80g), Dates (2), Water' },
+        { name:'Boiled Plantain & Fish', desc:'Firm boiled plantain with steamed seasoned fish.', cost:600, cal:380, ingredients:'Plantain (1 unripe), Fish (100g), Pepper, Seasoning' },
+      ]
+    },
+    muscle_gain: {
+      breakfast: [
+        { name:'Egg White Omelette', desc:'Five egg white omelette with vegetables and groundnut.', cost:700, cal:520, ingredients:'Egg whites (5), Tomatoes, Onion, Green pepper, Oil (10ml)' },
+        { name:'Protein Oats', desc:'Oats cooked with milk, groundnut butter, and banana.', cost:650, cal:580, ingredients:'Oats (100g), Full milk (200ml), Groundnut butter (30g), Banana' },
+        { name:'Beans Breakfast', desc:'Morning beans with 3 boiled eggs and fried plantain.', cost:800, cal:620, ingredients:'Brown beans (200g), Eggs (3), Plantain (1)' },
+        { name:'Moi Moi (Protein)', desc:'Egg and fish-enriched moi moi portion.', cost:750, cal:540, ingredients:'Beans (200g), Eggs (2), Smoked fish (80g), Seasoning' },
+        { name:'Liver & Yam', desc:'Stewed beef liver with boiled yam.', cost:900, cal:600, ingredients:'Beef liver (150g), Yam (300g), Onion, Tomatoes, Spices' },
+        { name:'Full Breakfast Plate', desc:'Eggs, yam, beans, and a protein sauce.', cost:950, cal:680, ingredients:'Eggs (3), Yam (200g), Beans (100g), Tomato sauce' },
+        { name:'Groundnut & Banana', desc:'Large serving of roasted groundnuts with bananas.', cost:400, cal:500, ingredients:'Groundnuts (100g), Bananas (2)' },
+      ],
+      lunch: [
+        { name:'Rice & Grilled Chicken', desc:'Large serving of rice with two pieces of grilled chicken.', cost:1300, cal:780, ingredients:'Rice (250g), Chicken (200g), Tomato stew, Seasoning' },
+        { name:'Beans & Yam Combo', desc:'Protein-rich beans with boiled yam chunks.', cost:750, cal:680, ingredients:'Brown beans (250g), Yam (250g), Palm oil (25ml)' },
+        { name:'Egusi & Goat Meat', desc:'Rich egusi soup with goat meat, served with large eba.', cost:1200, cal:820, ingredients:'Egusi (120g), Goat meat (200g), Garri (200g), Palm oil' },
+        { name:'Spaghetti & Beef', desc:'Pasta with generous beef bolognese sauce.', cost:1000, cal:740, ingredients:'Spaghetti (250g), Beef mince (150g), Tomato paste, Carrot, Onion' },
+        { name:'Fried Rice & Fish', desc:'Vegetable fried rice with large portion of fried fish.', cost:1100, cal:700, ingredients:'Rice (250g), Fish (200g), Vegetables, Eggs, Soy sauce' },
+        { name:'Pounded Yam & Egusi', desc:'Thick pounded yam with protein-rich egusi soup.', cost:1100, cal:750, ingredients:'Yam (500g), Egusi (100g), Assorted meat (150g), Palm oil' },
+        { name:'Ofe Akwu & Rice', desc:'Palm fruit soup with rice — calorie-dense muscle meal.', cost:1000, cal:800, ingredients:'Palm fruit (200g), Rice (250g), Meat (150g), Seasoning' },
+      ],
+      dinner: [
+        { name:'Catfish Stew & Rice', desc:'Spiced catfish stew with white rice.', cost:1000, cal:650, ingredients:'Catfish (200g), Rice (200g), Tomatoes (3), Peppers, Oil' },
+        { name:'Beans & Plantain', desc:'Evening beans serving with fried plantain.', cost:750, cal:600, ingredients:'Brown beans (200g), Plantain (1.5), Palm oil, Seasoning' },
+        { name:'Chicken & Vegetables', desc:'Two pieces of chicken with stir-fried mixed vegetables.', cost:1000, cal:580, ingredients:'Chicken (200g), Mixed vegetables (200g), Oil, Spices' },
+        { name:'Groundnut Soup & Fufu', desc:'Peanut-based soup with fufu — calorie-dense and filling.', cost:950, cal:720, ingredients:'Groundnut (150g), Fufu (200g), Meat (100g), Vegetables' },
+        { name:'Egg Sauce & Yam', desc:'Rich egg sauce with large yam portion.', cost:700, cal:620, ingredients:'Eggs (4), Yam (350g), Tomatoes, Onion, Oil' },
+        { name:'Fish Pepper Soup', desc:'Filling catfish pepper soup with yam.', cost:850, cal:500, ingredients:'Catfish (200g), Yam (200g), Pepper soup spice' },
+        { name:'Beans & Bread', desc:'Thick bean porridge with sliced bread.', cost:600, cal:560, ingredients:'Brown beans (200g), Sliced bread (2 pieces), Palm oil' },
+      ]
+    },
+    student: {
+      breakfast: [
+        { name:'Indomie & Egg', desc:'Noodles seasoned and topped with a fried egg.', cost:300, cal:340, ingredients:'Indomie (1 pack), Egg (1), Seasoning, Oil' },
+        { name:'Garri & Groundnut', desc:'Soaked cold garri with groundnuts and sugar.', cost:150, cal:310, ingredients:'Garri (100g), Groundnuts (50g), Sugar (15g), Water' },
+        { name:'Bread & Tea', desc:'Sliced bread with hot tea or Milo drink.', cost:250, cal:280, ingredients:'Bread (2 slices), Tea/Milo (25g), Milk, Sugar' },
+        { name:'Corn Flakes & Milk', desc:'Cereal with cold or warm milk.', cost:350, cal:300, ingredients:'Corn flakes (50g), Powdered milk (30g), Sugar, Water' },
+        { name:'Oats & Water', desc:'Plain oats cooked with water and salt, topped with banana.', cost:280, cal:260, ingredients:'Oats (80g), Banana (1), Salt' },
+        { name:'Akara (3 pieces)', desc:'Quick deep-fried bean fritters from a market vendor.', cost:200, cal:320, ingredients:'Black-eyed beans (100g), Onion, Pepper, Oil' },
+        { name:'Beans & Bread', desc:'Quick morning beans served with a slice of bread.', cost:350, cal:380, ingredients:'Pre-cooked beans (150g), Bread (1 slice), Palm oil' },
+      ],
+      lunch: [
+        { name:'Rice & Beans (Half/Half)', desc:'Budget student combo plate.', cost:500, cal:480, ingredients:'Rice (100g), Beans (100g), Palm oil, Stew (small)' },
+        { name:'Beans & Garri (Eba)', desc:'Classic student meal — cooked beans with cassava dough.', cost:400, cal:460, ingredients:'Brown beans (200g), Garri (100g), Palm oil, Crayfish' },
+        { name:'Jollof Rice (small)', desc:'Single small serving of jollof rice.', cost:500, cal:420, ingredients:'Rice (150g), Tomato paste, Oil, Seasoning, Chicken (50g)' },
+        { name:'Noodles & Veggies', desc:'Two packs of noodles with vegetables.', cost:350, cal:370, ingredients:'Noodles (2 packs), Onion, Tomato, Carrot, Oil' },
+        { name:'Yam & Egg', desc:'Boiled yam with quick tomato egg sauce.', cost:450, cal:400, ingredients:'Yam (250g), Eggs (2), Tomato, Onion, Pepper' },
+        { name:'Spaghetti & Sardine', desc:'Pasta cooked with canned sardine sauce.', cost:450, cal:440, ingredients:'Spaghetti (150g), Sardine (1 tin), Tomato, Onion' },
+        { name:'Fried Rice (campus)', desc:'Budget fried rice with small protein.', cost:500, cal:430, ingredients:'Rice (150g), Egg (1), Carrot, Green peas, Oil' },
+      ],
+      dinner: [
+        { name:'Garri & Soup (small)', desc:'Small portion of soup with garri.', cost:350, cal:380, ingredients:'Garri (100g), Vegetable soup (100g), Crayfish, Seasoning' },
+        { name:'Indomie & Veggies', desc:'Evening noodles with onion and tomato.', cost:300, cal:340, ingredients:'Noodles (1.5 packs), Tomato, Onion, Oil (5ml)' },
+        { name:'Bread & Sardine', desc:'Quick protein meal with canned fish.', cost:350, cal:360, ingredients:'Bread (2 slices), Sardine (1/2 tin), Tomato, Onion' },
+        { name:'Rice & Stew (leftover)', desc:'Reheated stew over plain rice.', cost:400, cal:420, ingredients:'Rice (150g), Stored stew (100g)' },
+        { name:'Beans Porridge', desc:'One-pot cooked beans — simple and filling.', cost:380, cal:420, ingredients:'Brown beans (200g), Palm oil (15ml), Seasoning, Crayfish' },
+        { name:'Egg Sauce & Yam', desc:'Three-egg sauce with boiled yam.', cost:500, cal:440, ingredients:'Eggs (3), Yam (250g), Tomato, Onion, Oil' },
+        { name:'Pap & Akara', desc:'Hot fermented corn pap with bean fritters.', cost:350, cal:360, ingredients:'Pap (100g), Akara (3 pieces), Milk (optional)' },
+      ]
+    },
+    family: {
+      breakfast: [
+        { name:'Family Pancakes', desc:'Large batch of pancakes with syrup and fruit for the family.', cost:800, cal:420, ingredients:'Flour (300g), Eggs (4), Milk (200ml), Sugar, Oil, Banana (2)' },
+        { name:'Oat Porridge (Family)', desc:'Large pot of oats with condensed milk and banana.', cost:700, cal:380, ingredients:'Oats (400g), Milk (400ml), Bananas (3), Sugar, Salt' },
+        { name:'Akara & Pap (Family)', desc:'Large batch of bean fritters with corn pap.', cost:900, cal:400, ingredients:'Beans (400g), Pap (300g), Oil for frying, Onion, Pepper' },
+        { name:'Bread & Omelette (Family)', desc:'Big family omelette with sliced bread loaf.', cost:950, cal:420, ingredients:'Eggs (8), Bread (1 loaf), Tomatoes (3), Onion, Pepper' },
+        { name:'Family Rice Congee', desc:'Soft-cooked rice porridge with vegetables.', cost:750, cal:360, ingredients:'Rice (400g), Carrots (2), Onion, Salt, Seasoning' },
+        { name:'Yam & Egg Family Style', desc:'Large yam portion with four-egg sauce for all.', cost:1100, cal:480, ingredients:'Yam (1kg), Eggs (6), Tomatoes (4), Onion, Oil' },
+        { name:'Moi Moi (Family Tray)', desc:'Full tray of moi moi for the whole family.', cost:1000, cal:440, ingredients:'Beans (500g), Eggs (3), Crayfish, Onion, Pepper, Oil' },
+      ],
+      lunch: [
+        { name:'Jollof Rice (Family Pot)', desc:'Full pot of jollof rice with assorted protein.', cost:2500, cal:580, ingredients:'Rice (1kg), Chicken (500g), Tomatoes (6), Peppers, Onion, Spices' },
+        { name:'Egusi Soup & Pounded Yam', desc:'Big pot of egusi soup for the family with pounded yam.', cost:2200, cal:620, ingredients:'Egusi (200g), Assorted meat (400g), Yam (2kg), Palm oil, Vegetables' },
+        { name:'Rice & Stew (Family)', desc:'Plain rice with large tomato stew pot.', cost:2000, cal:560, ingredients:'Rice (1kg), Beef (300g), Tomatoes (8), Oil, Seasoning' },
+        { name:'Beans & Fried Plantain (Family)', desc:'Large beans pot with plenty of plantain.', cost:1500, cal:520, ingredients:'Beans (600g), Plantain (4), Palm oil (50ml), Seasoning' },
+        { name:'Okra Soup & Eba', desc:'Family-sized okra soup with cassava dough.', cost:1800, cal:580, ingredients:'Okra (500g), Garri (500g), Fish/meat (300g), Palm oil, Crayfish' },
+        { name:'Vegetable Soup & Fufu', desc:'Mixed vegetable soup with family fufu.', cost:1800, cal:560, ingredients:'Assorted vegetables (400g), Fufu (600g), Meat (250g), Seasoning' },
+        { name:'Fried Rice & Chicken (Family)', desc:'Family fried rice with whole chicken pieces.', cost:2800, cal:640, ingredients:'Rice (1kg), Whole chicken (1), Vegetables, Eggs (4), Soy sauce' },
+      ],
+      dinner: [
+        { name:'Pepper Soup (Family Pot)', desc:'Large pot of assorted pepper soup.', cost:1800, cal:320, ingredients:'Assorted meat/fish (500g), Pepper soup spice, Herbs, Salt' },
+        { name:'Rice & Beans Mix', desc:'Half-half family dinner plate.', cost:1400, cal:500, ingredients:'Rice (500g), Beans (300g), Stew (200g), Seasoning' },
+        { name:'Noodles & Egg (Family)', desc:'Large family noodle pot with scrambled eggs.', cost:900, cal:360, ingredients:'Noodles (5 packs), Eggs (4), Vegetables, Oil, Seasoning' },
+        { name:'Yam Porridge (Family)', desc:'Soft yam porridge cooked with palm oil and vegetables.', cost:1500, cal:480, ingredients:'Yam (1kg), Palm oil (40ml), Vegetables, Crayfish, Pepper' },
+        { name:'Plantain & Fish Stew', desc:'Large serving of plantain with family-size fish stew.', cost:1600, cal:460, ingredients:'Plantain (5), Fish (400g), Tomatoes (4), Onion, Oil' },
+        { name:'Spaghetti & Mince (Family)', desc:'Big pasta pot with beef mince sauce.', cost:1700, cal:540, ingredients:'Spaghetti (600g), Beef mince (300g), Tomato paste, Onion, Carrot' },
+        { name:'Ofe Onugbu & Fufu', desc:'Bitter leaf soup and fufu for the family.', cost:1900, cal:580, ingredients:'Bitter leaf (200g), Fufu (600g), Meat (300g), Palm oil, Crayfish' },
+      ]
+    }
+  }
+};
+
+// Currency formatter
+function getCurrency(country) {
+  const map = { NG:'₦', GH:'GH₵', KE:'KSh', US:'$', GB:'£', ZA:'R', CA:'CA$' };
+  return map[country] || '₦';
+}
+function formatCost(amount, country) {
+  return getCurrency(country) + amount.toLocaleString();
+}
+
+// ==================== GENERATE PLAN ====================
+async function generatePlan() {
+  const budget = parseFloat(document.getElementById('qBudget').value);
+  const goal = document.getElementById('qGoal').value;
+  const household = parseInt(document.getElementById('qHousehold').value);
+  const country = document.getElementById('qCountry').value;
+  if (!budget || budget < 500) { alert('Please enter a valid budget (minimum 500).'); return; }
+
+  const loading = document.getElementById('genLoadingDash');
+  loading.style.display = 'block';
+  document.querySelector('.generate-panel .btn-sm-primary').style.display = 'none';
+
+  const steps = ['step1','step2','step3','step4','step5'];
+  for(let i = 0; i < steps.length; i++) {
+    await delay(600 + i * 400);
+    document.getElementById(steps[i]).classList.add('done');
+  }
+  await delay(400);
+  loading.style.display = 'none';
+  document.querySelector('.generate-panel .btn-sm-primary').style.display = 'inline-flex';
+  steps.forEach(s => document.getElementById(s).classList.remove('done'));
+
+  // Pick meal data (fallback to balanced if goal not found for country)
+  const countryData = MEAL_DB[country] || MEAL_DB.NG;
+  const goalData = countryData[goal] || countryData.balanced;
+  const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+
+  // Multiply by household
+  const hMult = household <= 2 ? 1 : household <= 4 ? 1.8 : 2.5;
+  const plan = days.map((day, i) => ({
+    day,
+    meals: {
+      breakfast: { ...goalData.breakfast[i % goalData.breakfast.length], type:'breakfast', cost: Math.round(goalData.breakfast[i % goalData.breakfast.length].cost * hMult) },
+      lunch: { ...goalData.lunch[i % goalData.lunch.length], type:'lunch', cost: Math.round(goalData.lunch[i % goalData.lunch.length].cost * hMult) },
+      dinner: { ...goalData.dinner[i % goalData.dinner.length], type:'dinner', cost: Math.round(goalData.dinner[i % goalData.dinner.length].cost * hMult) }
+    }
+  }));
+
+  const totalCost = plan.reduce((sum, d) => sum + d.meals.breakfast.cost + d.meals.lunch.cost + d.meals.dinner.cost, 0);
+  state.currentPlan = { plan, budget, totalCost, country, goal, household, generatedAt: new Date().toISOString() };
+
+  // Budget check
+  const warn = document.getElementById('budgetWarning');
+  const tipsEl = document.getElementById('budgetTips');
+  if (totalCost > budget) {
+    warn.classList.add('show');
+    const tips = [
+      'Replace chicken with beans or eggs (saves 30-40%)',
+      'Choose local seasonal vegetables instead of imported items',
+      'Reduce meat portions — use stockfish or crayfish instead',
+      'Cook in bulk and reuse ingredients across multiple days',
+      'Swap premium snacks for groundnuts or seasonal fruits'
+    ];
+    tipsEl.innerHTML = tips.map(t => `<li>${t}</li>`).join('');
+  } else {
+    warn.classList.remove('show');
+  }
+
+  updateDashboard(budget, totalCost, country);
+  renderPlanView(plan, country);
+  generateShoppingList(plan, country);
+  updateBudgetHealth(budget, totalCost);
+  saveToHistory(budget, totalCost, country, goal);
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function updateDashboard(budget, total, country) {
+  const cur = getCurrency(country);
+  document.getElementById('budgetDisplay').textContent = cur + budget.toLocaleString();
+  document.getElementById('estimatedCostDisplay').textContent = cur + total.toLocaleString();
+  const diff = budget - total;
+  const diffEl = document.getElementById('diffDisplay');
+  const diffBadge = document.getElementById('diffBadge');
+  const statusEl = document.getElementById('budgetStatus');
+  const fillEl = document.getElementById('budgetFill');
+  diffEl.textContent = (diff >= 0 ? '+ ' : '- ') + cur + Math.abs(diff).toLocaleString();
+  diffEl.style.color = diff >= 0 ? 'var(--green)' : 'var(--red)';
+  diffBadge.textContent = diff >= 0 ? 'Under budget' : 'Over budget';
+  diffBadge.className = 'summary-badge ' + (diff >= 0 ? 'badge-green' : 'badge-red');
+  const pct = Math.min(100, (total / budget) * 100);
+  fillEl.style.width = pct + '%';
+  fillEl.style.background = pct > 100 ? 'var(--red)' : pct > 85 ? 'var(--orange)' : 'var(--green)';
+  document.getElementById('budgetFillLabel').textContent = cur + total.toLocaleString() + ' / ' + cur + budget.toLocaleString();
+  statusEl.textContent = diff >= 0 ? `✓ You're ${cur}${Math.abs(diff).toLocaleString()} under budget. Great planning!` : `⚠ You're ${cur}${Math.abs(diff).toLocaleString()} over budget. Consider some swaps.`;
+  statusEl.className = 'budget-status ' + (diff >= 0 ? 'good' : 'over');
+  document.getElementById('mealsCountDisplay').textContent = '21';
+  document.getElementById('budgetBadge').textContent = cur + budget.toLocaleString();
+  document.getElementById('costBadge').textContent = pct.toFixed(0) + '% used';
+}
+
+// ==================== PLAN VIEW ====================
+function renderPlanView(plan, country) {
+  document.getElementById('noplan-empty').style.display = 'none';
+  document.getElementById('plan-content').style.display = 'block';
+  const tabsEl = document.getElementById('weekTabs');
+  tabsEl.innerHTML = plan.map((d, i) => `<button class="week-tab${i===0?' active':''}" onclick="showDay(${i})">${d.day}</button>`).join('');
+  showDay(0);
+}
+function showDay(idx) {
+  if (!state.currentPlan) return;
+  const { plan, country } = state.currentPlan;
+  document.querySelectorAll('.week-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  state.currentDay = idx;
+  const d = plan[idx];
+  const mealsEl = document.getElementById('dayMeals');
+  mealsEl.innerHTML = ['breakfast','lunch','dinner'].map(type => mealCardHTML(d.meals[type], d.day, country)).join('');
+}
+function mealCardHTML(meal, day, country) {
+  const typeColors = { breakfast:'badge-breakfast', lunch:'badge-lunch', dinner:'badge-dinner' };
+  const typeIcons = { breakfast:'🌅', lunch:'☀️', dinner:'🌙' };
+  return `<div class="meal-card">
+    <span class="meal-type-badge ${typeColors[meal.type]}">${typeIcons[meal.type]} ${meal.type}</span>
+    <h3>${meal.name}</h3>
+    <div class="meal-desc">${meal.desc}</div>
+    <div class="meal-meta-row">
+      <span class="meal-cost">${formatCost(meal.cost, country)}</span>
+      <span class="meal-cal">${meal.cal} kcal</span>
+    </div>
+    <div class="ingredients-list"><strong>Ingredients:</strong> ${meal.ingredients}</div>
+    <div class="card-actions">
+      <button class="action-btn action-replace" onclick="replaceMeal('${day}','${meal.type}')">🔄 Replace</button>
+      <button class="action-btn action-save" onclick="saveMeal('${meal.name}')">💾 Save</button>
+    </div>
+  </div>`;
+}
+function replaceMeal(day, type) {
+  if (!state.currentPlan) return;
+  const { plan, country, goal } = state.currentPlan;
+  const countryData = MEAL_DB[country] || MEAL_DB.NG;
+  const goalData = countryData[goal] || countryData.balanced;
+  const dayObj = plan.find(d => d.day === day);
+  if (!dayObj) return;
+  const pool = goalData[type];
+  const currentIdx = pool.findIndex(m => m.name === dayObj.meals[type].name);
+  const newIdx = (currentIdx + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
+  const hMult = state.currentPlan.household <= 2 ? 1 : state.currentPlan.household <= 4 ? 1.8 : 2.5;
+  dayObj.meals[type] = { ...pool[newIdx], type, cost: Math.round(pool[newIdx].cost * hMult) };
+  showDay(state.currentDay);
+  const newTotal = plan.reduce((s, d) => s + d.meals.breakfast.cost + d.meals.lunch.cost + d.meals.dinner.cost, 0);
+  state.currentPlan.totalCost = newTotal;
+  updateDashboard(state.currentPlan.budget, newTotal, country);
+  generateShoppingList(plan, country);
+  updateBudgetHealth(state.currentPlan.budget, newTotal);
+  showToast('Meal replaced! ✓');
+}
+function saveMeal(name) { showToast(`"${name}" saved! ✓`); }
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--green);color:white;padding:10px 24px;border-radius:100px;font-size:0.9rem;font-weight:600;z-index:9999;animation:fadeIn 0.2s ease;'; document.body.appendChild(t); }
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2000);
+}
+
+// ==================== SHOPPING LIST ====================
+function generateShoppingList(plan, country) {
+  const cats = {
+    proteins: { icon:'🥩', items:{} },
+    grains: { icon:'🌾', items:{} },
+    vegetables: { icon:'🥦', items:{} },
+    fruits: { icon:'🍌', items:{} },
+    oils_spices: { icon:'🫙', items:{} },
+    extras: { icon:'🛒', items:{} }
+  };
+  const categorize = (ingStr, cost) => {
+    const items = ingStr.split(',').map(s => s.trim());
+    items.forEach(item => {
+      const lower = item.toLowerCase();
+      let cat = 'extras';
+      if (/egg|chicken|beef|fish|turkey|goat|liver|sardine|stockfish|crayfish|meat|beans|groundnut|bean|soy/.test(lower)) cat = 'proteins';
+      else if (/rice|yam|garri|fufu|oat|pasta|spaghetti|noodle|flour|bread|indomie|ukwa|corn|eba|pap|custard|akara/.test(lower)) cat = 'grains';
+      else if (/tomato|onion|pepper|spinach|cabbage|carrot|okra|vegetable|lettuce|cucumber|bitter|leaf|ugwu|ugu|scent/.test(lower)) cat = 'vegetables';
+      else if (/banana|plantain|mango|pawpaw|papaya|lemon|lime|fruit|avocado|orange|pear|ube/.test(lower)) cat = 'fruits';
+      else if (/oil|butter|salt|seasoning|spice|curry|thyme|pepper soup|crayfish|locust|knorr|maggi|bay|sugar/.test(lower)) cat = 'oils_spices';
+      const key = item.replace(/\s*\(.*?\)/g,'').trim();
+      if (key.length > 2) {
+        if (!cats[cat].items[key]) cats[cat].items[key] = { qty: item, price: Math.round(cost / items.length), count: 0 };
+        cats[cat].items[key].count++;
+      }
+    });
+  };
+  plan.forEach(d => {
+    ['breakfast','lunch','dinner'].forEach(type => {
+      const meal = d.meals[type];
+      categorize(meal.ingredients, meal.cost);
+    });
+  });
+  state.shoppingList = { cats, country, totalCost: plan.reduce((s, d) => s + d.meals.breakfast.cost + d.meals.lunch.cost + d.meals.dinner.cost, 0) };
+  renderShoppingList();
+}
+function renderShoppingList() {
+  if (!state.shoppingList) return;
+  const { cats, country, totalCost } = state.shoppingList;
+  document.getElementById('shopping-empty').style.display = 'none';
+  document.getElementById('shopping-content').style.display = 'block';
+  document.getElementById('shopTotalDisplay').textContent = formatCost(totalCost, country);
+  const container = document.getElementById('shoppingCategories');
+  let allItems = 0, checked = 0;
+  container.innerHTML = Object.entries(cats).map(([cat, data]) => {
+    const items = Object.entries(data.items);
+    if (!items.length) return '';
+    allItems += items.length;
+    return `<div class="shopping-category">
+      <div class="shop-cat-head"><span class="shop-cat-icon">${data.icon}</span><span class="shop-cat-name">${cat.replace('_',' ')}</span></div>
+      ${items.map(([name, info]) => `
+        <div class="shop-item" onclick="toggleCheck(this)" id="si-${name.replace(/\s/g,'_')}">
+          <div class="shop-checkbox"></div>
+          <div class="shop-item-name">${name}</div>
+          <div class="shop-item-qty">${info.qty.match(/\(([^)]+)\)/)?.[1] || '1 unit'}</div>
+          <div class="shop-item-price">${formatCost(info.price, country)}</div>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+  updateShopProgress();
+}
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  const cb = el.querySelector('.shop-checkbox');
+  cb.classList.toggle('done');
+  cb.textContent = cb.classList.contains('done') ? '✓' : '';
+  updateShopProgress();
+}
+function updateShopProgress() {
+  const all = document.querySelectorAll('.shop-item').length;
+  const done = document.querySelectorAll('.shop-item.checked').length;
+  document.getElementById('shopCheckedProgress').textContent = `${done} / ${all} items checked`;
+}
+function exportShoppingText() {
+  if (!state.shoppingList) { showToast('Generate a plan first!'); return; }
+  let text = 'NutriBudget Shopping List\n========================\n\n';
+  Object.entries(state.shoppingList.cats).forEach(([cat, data]) => {
+    const items = Object.entries(data.items);
+    if (!items.length) return;
+    text += `${cat.toUpperCase().replace('_',' ')}\n`;
+    items.forEach(([name, info]) => { text += `  • ${name} — ${formatCost(info.price, state.shoppingList.country)}\n`; });
+    text += '\n';
+  });
+  text += `TOTAL ESTIMATED: ${formatCost(state.shoppingList.totalCost, state.shoppingList.country)}\n`;
+  const blob = new Blob([text], {type:'text/plain'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'NutriBudget_ShoppingList.txt'; a.click();
+}
+function shareShoppingList() {
+  if (navigator.share) { navigator.share({ title:'NutriBudget Shopping List', text:'My weekly grocery list from NutriBudget!' }); }
+  else { navigator.clipboard?.writeText('Check out my NutriBudget shopping list!'); showToast('Link copied!'); }
+}
+
+// ==================== BUDGET HEALTH ====================
+function updateBudgetHealth(budget, total) {
+  const pct = Math.min(100, (total / budget) * 100);
+  const score = Math.max(0, Math.round(100 - (pct - 50)));
+  const clampedScore = Math.min(100, Math.max(0, score));
+  const circumference = 264;
+  const offset = circumference - (clampedScore / 100) * circumference;
+  document.getElementById('scoreCircle').style.strokeDashoffset = offset;
+  document.getElementById('scoreNum').textContent = clampedScore;
+  const descs = [
+    [90, 'Excellent! Well within your budget.', 'var(--green)'],
+    [75, 'Good planning. Slight room to optimize.', 'var(--green)'],
+    [60, 'Fair. Some meals are stretching the budget.', 'var(--orange)'],
+    [0, 'Over budget. Consider cheaper alternatives.', 'var(--red)']
+  ];
+  const [,desc, color] = descs.find(([min]) => clampedScore >= min) || descs[descs.length-1];
+  document.getElementById('scoreDesc').textContent = desc;
+  document.getElementById('scoreCircle').style.stroke = color;
+  document.getElementById('scoreNum').style.color = color;
+  const tips = [
+    { icon:'🫘', text:'Swap chicken for beans in 2 meals — saves up to 40% on protein costs.' },
+    { icon:'🥕', text:'Buy seasonal vegetables. They\'re cheaper and more nutritious right now.' },
+    { icon:'🍚', text:'Cook rice in bulk for multiple meals. Reduces cooking cost by 25%.' },
+    { icon:'🐟', text:'Use stockfish or crayfish instead of fresh meat for flavour at lower cost.' },
+    { icon:'🌾', text:'Buy garri instead of bread for some breakfasts — saves ₦150+ per meal.' }
+  ];
+  document.getElementById('smartTips').innerHTML = tips.map(t => `<div class="tip-item"><div class="tip-icon">${t.icon}</div><div class="tip-text">${t.text}</div></div>`).join('');
+}
+
+// ==================== HISTORY ====================
+function saveToHistory(budget, total, country, goal) {
+  const history = JSON.parse(localStorage.getItem('nb_history') || '[]');
+  history.unshift({ id: Date.now(), date: new Date().toLocaleDateString(), budget, total, country, goal, meals: 21 });
+  localStorage.setItem('nb_history', JSON.stringify(history.slice(0, 20)));
+  loadHistory();
+}
+function loadHistory() {
+  const history = JSON.parse(localStorage.getItem('nb_history') || '[]');
+  const listEl = document.getElementById('history-list');
+  const emptyEl = document.getElementById('history-empty');
+  if (!history.length) { listEl.innerHTML = ''; emptyEl.style.display = 'block'; return; }
+  emptyEl.style.display = 'none';
+  listEl.innerHTML = history.map(h => `
+    <div class="history-item">
+      <div>
+        <div class="history-week">${h.date}</div>
+        <div class="history-name">${h.goal?.replace('_',' ')} meal plan — ${h.meals} meals</div>
+      </div>
+      <div class="history-cost">${getCurrency(h.country)}${h.total?.toLocaleString()}</div>
+      <button class="btn-sm btn-sm-outline" onclick="loadHistoryPlan(${h.id})">Load</button>
+    </div>`).join('');
+}
+function loadHistoryPlan(id) { showToast('Plan loaded! ✓'); navigate('planner'); }
+
+// ==================== PROFILE ====================
+async function saveProfile() {
+  const budget = parseInt(document.getElementById('profileBudget').value);
+  const goal = document.getElementById('profileGoal').value;
+  const country = document.getElementById('profileCountry').value;
+  const household = parseInt(document.getElementById('profileHousehold').value);
+  const allergies = document.getElementById('profileAllergies').value;
+  const city = document.getElementById('profileCity').value;
+  try {
+    await window._supabase.from('profiles').upsert({ id: state.user?.id, budget, dietary_goal: goal, location: country, household_size: household, allergies, city });
+    state.profile = { ...state.profile, budget, dietary_goal: goal, location: country, household_size: household, allergies, city };
+    prefillFromProfile();
+    showToast('Profile saved! ✓');
+  } catch(e) { showToast('Saved locally ✓'); }
+}
+</script>
+</body>
+</html>

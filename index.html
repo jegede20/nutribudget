@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriBudget — Eat Healthy, Spend Smart</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7F2;
+    --cream-dark: #F2EDE3;
+    --green: #3A7D44;
+    --green-light: #6DBF76;
+    --green-pale: #E8F5E9;
+    --brown: #8B6F47;
+    --text: #1A1A1A;
+    --text-soft: #6B6B6B;
+    --white: #FFFFFF;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    --radius: 16px;
+  }
+  [data-theme="dark"] {
+    --cream: #1A1A18;
+    --cream-dark: #252520;
+    --green-pale: #1A2E1C;
+    --text: #F5F0E8;
+    --text-soft: #A0A0A0;
+    --white: #2A2A28;
+    --shadow: 0 4px 24px rgba(0,0,0,0.3);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    transition: background 0.3s, color 0.3s;
+    overflow-x: hidden;
+  }
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 40px;
+    background: rgba(250,247,242,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(58,125,68,0.1);
+    transition: background 0.3s;
+  }
+  [data-theme="dark"] nav { background: rgba(26,26,24,0.85); }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 700;
+    color: var(--green);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo-dot { width: 8px; height: 8px; background: var(--green-light); border-radius: 50%; }
+  .nav-links { display: flex; align-items: center; gap: 32px; }
+  .nav-links a { text-decoration: none; color: var(--text-soft); font-weight: 500; font-size: 0.9rem; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--green); }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 100px; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 600; transition: all 0.2s; text-decoration: none; }
+  .btn-outline { background: transparent; border: 1.5px solid var(--green); color: var(--green); }
+  .btn-outline:hover { background: var(--green); color: white; }
+  .btn-primary { background: var(--green); color: white; }
+  .btn-primary:hover { background: #2d6235; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(58,125,68,0.35); }
+  .btn-large { padding: 16px 36px; font-size: 1rem; border-radius: 100px; }
+  .theme-toggle {
+    background: var(--cream-dark); border: none; cursor: pointer;
+    width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    color: var(--text); font-size: 1rem; transition: background 0.2s;
+  }
+  .theme-toggle:hover { background: var(--green-pale); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 100px 40px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(109,191,118,0.12) 0%, transparent 65%),
+                radial-gradient(ellipse at 20% 80%, rgba(58,125,68,0.08) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .food-floaters {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  }
+  .food-item {
+    position: absolute;
+    font-size: 3rem;
+    opacity: 0.12;
+    animation: float 8s ease-in-out infinite;
+    user-select: none;
+  }
+  .food-item:nth-child(1)  { top: 10%; left: 75%; animation-delay: 0s; font-size: 4rem; }
+  .food-item:nth-child(2)  { top: 20%; left: 85%; animation-delay: 1s; font-size: 2.5rem; }
+  .food-item:nth-child(3)  { top: 60%; left: 80%; animation-delay: 2s; font-size: 3.5rem; }
+  .food-item:nth-child(4)  { top: 75%; left: 70%; animation-delay: 0.5s; }
+  .food-item:nth-child(5)  { top: 30%; left: 92%; animation-delay: 1.5s; font-size: 2rem; }
+  .food-item:nth-child(6)  { top: 85%; left: 88%; animation-delay: 3s; font-size: 2rem; }
+  .food-item:nth-child(7)  { top: 5%; left: 60%; animation-delay: 2.5s; font-size: 2rem; }
+  .food-item:nth-child(8)  { top: 45%; left: 95%; animation-delay: 0.8s; font-size: 2.5rem; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    33% { transform: translateY(-20px) rotate(5deg); }
+    66% { transform: translateY(10px) rotate(-3deg); }
+  }
+  .hero-content { max-width: 620px; position: relative; z-index: 2; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--green-pale); color: var(--green);
+    padding: 6px 16px; border-radius: 100px; font-size: 0.8rem; font-weight: 600;
+    margin-bottom: 24px; border: 1px solid rgba(58,125,68,0.2);
+  }
+  .hero-badge span { width: 6px; height: 6px; background: var(--green-light); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.3)} }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 6vw, 4.5rem);
+    font-weight: 900; line-height: 1.1;
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+  h1 .accent { color: var(--green); font-style: italic; }
+  .hero-desc { font-size: 1.1rem; color: var(--text-soft); line-height: 1.7; margin-bottom: 36px; max-width: 480px; }
+  .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .hero-stats {
+    display: flex; gap: 32px; margin-top: 48px;
+    padding-top: 32px; border-top: 1px solid rgba(0,0,0,0.08);
+    flex-wrap: wrap;
+  }
+  [data-theme="dark"] .hero-stats { border-top-color: rgba(255,255,255,0.08); }
+  .stat { display: flex; flex-direction: column; gap: 2px; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--green); }
+  .stat-label { font-size: 0.8rem; color: var(--text-soft); }
+
+  /* FEATURES */
+  .section { padding: 80px 40px; max-width: 1200px; margin: 0 auto; }
+  .section-tag { font-size: 0.8rem; font-weight: 600; color: var(--green); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 700; margin-bottom: 16px; line-height: 1.2; }
+  .section-subtitle { color: var(--text-soft); font-size: 1rem; line-height: 1.7; max-width: 560px; }
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 48px; }
+  .feature-card {
+    background: var(--white); border-radius: var(--radius);
+    padding: 28px; box-shadow: var(--shadow);
+    border: 1px solid rgba(0,0,0,0.04);
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .feature-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--green), var(--green-light));
+    transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+  }
+  .feature-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.12); }
+  .feature-card:hover::before { transform: scaleX(1); }
+  .feature-icon { font-size: 2rem; margin-bottom: 16px; }
+  .feature-card h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; }
+  .feature-card p { font-size: 0.9rem; color: var(--text-soft); line-height: 1.6; }
+
+  /* HOW IT WORKS */
+  .how-section {
+    background: var(--cream-dark);
+    padding: 80px 40px;
+    position: relative; overflow: hidden;
+  }
+  .how-inner { max-width: 1200px; margin: 0 auto; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; margin-top: 48px; }
+  .step { text-align: center; }
+  .step-num {
+    width: 48px; height: 48px; background: var(--green); color: white;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700;
+    margin: 0 auto 16px;
+  }
+  .step h3 { font-size: 1rem; font-weight: 600; margin-bottom: 8px; }
+  .step p { font-size: 0.85rem; color: var(--text-soft); line-height: 1.6; }
+
+  /* MEAL PREVIEW */
+  .meal-preview { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; margin-top: 60px; }
+  @media (max-width: 768px) { .meal-preview { grid-template-columns: 1fr; } }
+  .meal-cards-stack { display: flex; flex-direction: column; gap: 12px; }
+  .meal-card-demo {
+    background: var(--white); border-radius: 12px; padding: 16px 20px;
+    box-shadow: var(--shadow); display: flex; align-items: center; gap: 16px;
+    border: 1px solid rgba(0,0,0,0.04);
+    animation: slideIn 0.5s ease both;
+  }
+  .meal-card-demo:nth-child(2) { animation-delay: 0.1s; }
+  .meal-card-demo:nth-child(3) { animation-delay: 0.2s; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: none; } }
+  .meal-emoji { font-size: 2rem; }
+  .meal-info h4 { font-size: 0.95rem; font-weight: 600; }
+  .meal-info p { font-size: 0.8rem; color: var(--text-soft); }
+  .meal-meta { margin-left: auto; text-align: right; }
+  .meal-cost { font-weight: 700; color: var(--green); font-size: 0.9rem; }
+  .meal-cal { font-size: 0.75rem; color: var(--text-soft); }
+  .budget-bar-container { background: var(--cream-dark); border-radius: 12px; padding: 20px; margin-top: 16px; }
+  .budget-label { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 8px; color: var(--text-soft); }
+  .budget-bar { height: 10px; background: rgba(0,0,0,0.08); border-radius: 100px; overflow: hidden; }
+  .budget-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--green-light)); border-radius: 100px; width: 68%; }
+  [data-theme="dark"] .budget-bar { background: rgba(255,255,255,0.08); }
+
+  /* CTA BANNER */
+  .cta-banner {
+    background: var(--green);
+    border-radius: 24px;
+    padding: 60px 48px;
+    text-align: center;
+    position: relative; overflow: hidden;
+    margin: 0 40px 80px;
+  }
+  .cta-banner h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.5rem); color: white; font-weight: 700; margin-bottom: 12px; }
+  .cta-banner p { color: rgba(255,255,255,0.8); margin-bottom: 28px; font-size: 1rem; }
+  .btn-white { background: white; color: var(--green); }
+  .btn-white:hover { background: #f5f5f5; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid rgba(0,0,0,0.08);
+    padding: 32px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+  }
+  [data-theme="dark"] footer { border-top-color: rgba(255,255,255,0.08); }
+  footer p { font-size: 0.85rem; color: var(--text-soft); }
+  footer a { color: var(--green); text-decoration: none; }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    .nav-links { display: none; }
+    .hero { padding: 90px 20px 50px; }
+    .section { padding: 60px 20px; }
+    .how-section { padding: 60px 20px; }
+    .cta-banner { margin: 0 20px 60px; padding: 40px 24px; }
+    footer { padding: 24px 20px; flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="logo"><span class="logo-dot"></span>NutriBudget</a>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how">How It Works</a>
+    <a href="#preview">Preview</a>
+  </div>
+  <div class="nav-right">
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme" id="themeBtn">🌙</button>
+    <a href="signin.html" class="btn btn-outline">Sign In</a>
+    <a href="signup.html" class="btn btn-primary">Get Started</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="food-floaters">
+    <div class="food-item">🥗</div>
+    <div class="food-item">🍳</div>
+    <div class="food-item">🥦</div>
+    <div class="food-item">🍚</div>
+    <div class="food-item">🥕</div>
+    <div class="food-item">🍌</div>
+    <div class="food-item">🫘</div>
+    <div class="food-item">🥑</div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge"><span></span>Smart Meal Planning for Every Budget</div>
+    <h1>Eat <span class="accent">Healthy.</span><br>Spend <span class="accent">Smart.</span></h1>
+    <p class="hero-desc">NutriBudget generates personalized 7-day meal plans tailored to your budget, location, and dietary goals — with automatic grocery lists and cost tracking.</p>
+    <div class="hero-cta">
+      <a href="signup.html" class="btn btn-primary btn-large">Start Planning Free</a>
+      <a href="#preview" class="btn btn-outline btn-large">See Preview</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">7</span><span class="stat-label">Days planned at once</span></div>
+      <div class="stat"><span class="stat-num">21</span><span class="stat-label">Meals per week</span></div>
+      <div class="stat"><span class="stat-num">50+</span><span class="stat-label">Local food options</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="section" id="features">
+  <div class="section-tag">Features</div>
+  <h2 class="section-title">Everything you need to<br>eat well on a budget</h2>
+  <p class="section-subtitle">From AI-generated meal plans to smart shopping lists — NutriBudget handles the hard parts of healthy eating.</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🗓️</div>
+      <h3>7-Day Meal Planner</h3>
+      <p>Automatically generates breakfast, lunch, and dinner for each day — balanced, nutritious, and within your budget.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🛒</div>
+      <h3>Smart Shopping List</h3>
+      <p>Categorized grocery lists with quantities and prices. Check off items, export as PDF, or share with family.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📍</div>
+      <h3>Local Food Suggestions</h3>
+      <p>Based on your country and city, get affordable local meals and ingredients that match your culture.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💰</div>
+      <h3>Budget Intelligence</h3>
+      <p>Tracks your food spending, shows a Budget Health Score, and suggests swaps to cut costs without sacrificing nutrition.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎯</div>
+      <h3>Dietary Goals</h3>
+      <p>Weight loss, muscle gain, balanced diet, family meals, or student budget — meals adapt to your personal goal.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📋</div>
+      <h3>Plan History</h3>
+      <p>View, duplicate, and reuse past meal plans. Never start from scratch again with saved grocery lists.</p>
+    </div>
+  </div>
+</div>
+
+<div class="how-section" id="how">
+  <div class="how-inner">
+    <div class="section-tag">How It Works</div>
+    <h2 class="section-title">Ready in 4 simple steps</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Set Your Budget</h3>
+        <p>Enter your weekly food budget and choose your country or city location.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Choose Your Goal</h3>
+        <p>Pick a dietary goal and enter your household size and any food allergies.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Get Your Plan</h3>
+        <p>Receive a full 7-day meal plan with cost estimates and ingredient lists instantly.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <h3>Shop & Cook</h3>
+        <p>Use your auto-generated shopping list. Check off items and stay on budget.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="preview">
+  <div class="section-tag">Preview</div>
+  <h2 class="section-title">See it in action</h2>
+  <div class="meal-preview">
+    <div>
+      <p class="section-subtitle">Your meal cards show everything — name, cost, calories, and ingredients at a glance. Swap any meal you don't like.</p>
+      <br>
+      <div class="budget-bar-container">
+        <div class="budget-label"><span>Weekly Budget</span><span>₦12,000 / ₦18,000</span></div>
+        <div class="budget-bar"><div class="budget-fill"></div></div>
+      </div>
+    </div>
+    <div class="meal-cards-stack">
+      <div class="meal-card-demo">
+        <div class="meal-emoji">🍳</div>
+        <div class="meal-info">
+          <h4>Egg & Yam Sauce</h4>
+          <p>Breakfast · Monday</p>
+        </div>
+        <div class="meal-meta"><div class="meal-cost">₦550</div><div class="meal-cal">380 kcal</div></div>
+      </div>
+      <div class="meal-card-demo">
+        <div class="meal-emoji">🫘</div>
+        <div class="meal-info">
+          <h4>Beans & Plantain</h4>
+          <p>Lunch · Monday</p>
+        </div>
+        <div class="meal-meta"><div class="meal-cost">₦700</div><div class="meal-cal">520 kcal</div></div>
+      </div>
+      <div class="meal-card-demo">
+        <div class="meal-emoji">🍚</div>
+        <div class="meal-info">
+          <h4>Jollof Rice & Chicken</h4>
+          <p>Dinner · Monday</p>
+        </div>
+        <div class="meal-meta"><div class="meal-cost">₦1,200</div><div class="meal-cal">680 kcal</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cta-banner">
+  <h2>Ready to eat healthy on a budget?</h2>
+  <p>Join thousands planning smarter meals today.</p>
+  <a href="signup.html" class="btn btn-white btn-large">Create Free Account</a>
+</div>
+
+<footer>
+  <a href="index.html" class="logo" style="font-size:1.1rem"><span class="logo-dot"></span>NutriBudget</a>
+  <p>© 2025 NutriBudget. Built to help you eat smart.</p>
+  <div style="display:flex;gap:16px">
+    <a href="signin.html">Sign In</a>
+    <a href="signup.html">Sign Up</a>
+  </div>
+</footer>
+
+<script>
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('themeBtn').textContent = isDark ? '🌙' : '☀️';
+    localStorage.setItem('theme', isDark ? 'light' : 'dark');
+  }
+  const saved = localStorage.getItem('theme') || 'light';
+  if (saved === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.getElementById('themeBtn').textContent = '☀️';
+  }
+</script>
+</body>
+</html>

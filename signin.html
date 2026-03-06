@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — NutriBudget</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7F2; --cream-dark: #F2EDE3; --green: #3A7D44; --green-light: #6DBF76;
+    --green-pale: #E8F5E9; --text: #1A1A1A; --text-soft: #6B6B6B; --white: #FFFFFF;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08); --radius: 16px; --red: #e53935;
+  }
+  [data-theme="dark"] { --cream: #1A1A18; --cream-dark: #252520; --green-pale: #1A2E1C; --text: #F5F0E8; --text-soft: #A0A0A0; --white: #2A2A28; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; transition: background 0.3s, color 0.3s; }
+  .auth-layout { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+  @media (max-width: 768px) { .auth-layout { grid-template-columns: 1fr; } .auth-side { display: none; } }
+  .auth-side {
+    background: var(--green); position: relative; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px;
+  }
+  .auth-side-content { position: relative; z-index: 2; text-align: center; }
+  .auth-side h2 { font-family: 'Playfair Display', serif; font-size: 2rem; color: white; margin-bottom: 12px; }
+  .auth-side p { color: rgba(255,255,255,0.8); line-height: 1.7; }
+  .side-food { font-size: 5rem; margin-bottom: 24px; }
+  .side-features { margin-top: 32px; text-align: left; display: flex; flex-direction: column; gap: 12px; }
+  .side-feat { display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,0.9); font-size: 0.9rem; }
+  .side-feat::before { content: '✓'; background: rgba(255,255,255,0.2); width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; flex-shrink: 0; }
+  .auth-bg-circles { position: absolute; inset: 0; pointer-events: none; }
+  .auth-bg-circles span { position: absolute; border-radius: 50%; border: 1px solid rgba(255,255,255,0.1); }
+  .auth-bg-circles span:nth-child(1) { width: 300px; height: 300px; top: -100px; right: -100px; }
+  .auth-bg-circles span:nth-child(2) { width: 200px; height: 200px; bottom: -50px; left: -50px; }
+  .auth-main {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 40px 24px; background: var(--cream);
+  }
+  .auth-card { width: 100%; max-width: 420px; }
+  .auth-logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--green); text-decoration: none; display: flex; align-items: center; gap: 8px; margin-bottom: 32px; }
+  .auth-logo-dot { width: 7px; height: 7px; background: var(--green-light); border-radius: 50%; }
+  h1 { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; margin-bottom: 8px; }
+  .auth-sub { color: var(--text-soft); font-size: 0.95rem; margin-bottom: 32px; }
+  .form-group { margin-bottom: 20px; }
+  label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+  input[type="email"], input[type="password"], input[type="text"] {
+    width: 100%; padding: 13px 16px; border-radius: 10px;
+    border: 1.5px solid rgba(0,0,0,0.12); background: var(--white);
+    font-family: 'DM Sans', sans-serif; font-size: 0.95rem; color: var(--text);
+    transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+  }
+  [data-theme="dark"] input { border-color: rgba(255,255,255,0.12); }
+  input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(58,125,68,0.12); }
+  input.error { border-color: var(--red); }
+  .input-error { color: var(--red); font-size: 0.8rem; margin-top: 4px; display: none; }
+  .input-error.show { display: block; }
+  .form-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .form-row label { margin-bottom: 0; }
+  .forgot { color: var(--green); font-size: 0.8rem; text-decoration: none; font-weight: 500; }
+  .forgot:hover { text-decoration: underline; }
+  .password-wrap { position: relative; }
+  .password-wrap input { padding-right: 46px; }
+  .eye-btn { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.1rem; color: var(--text-soft); padding: 0; }
+  .btn-submit {
+    width: 100%; padding: 14px; border-radius: 100px; border: none; cursor: pointer;
+    background: var(--green); color: white; font-family: 'DM Sans', sans-serif;
+    font-size: 1rem; font-weight: 600; transition: all 0.2s; margin-top: 8px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-submit:hover:not(:disabled) { background: #2d6235; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(58,125,68,0.3); }
+  .btn-submit:disabled { opacity: 0.7; cursor: not-allowed; }
+  .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .divider { text-align: center; color: var(--text-soft); font-size: 0.85rem; margin: 20px 0; position: relative; }
+  .divider::before, .divider::after { content: ''; position: absolute; top: 50%; width: 42%; height: 1px; background: rgba(0,0,0,0.1); }
+  [data-theme="dark"] .divider::before, [data-theme="dark"] .divider::after { background: rgba(255,255,255,0.1); }
+  .divider::before { left: 0; } .divider::after { right: 0; }
+  .auth-switch { text-align: center; font-size: 0.9rem; color: var(--text-soft); margin-top: 24px; }
+  .auth-switch a { color: var(--green); font-weight: 600; text-decoration: none; }
+  .auth-switch a:hover { text-decoration: underline; }
+  .alert { padding: 12px 16px; border-radius: 10px; font-size: 0.9rem; margin-bottom: 16px; display: none; }
+  .alert.error { background: #FFEBEE; color: var(--red); border: 1px solid #FFCDD2; display: block; }
+  .alert.success { background: var(--green-pale); color: var(--green); border: 1px solid rgba(58,125,68,0.2); display: block; }
+  [data-theme="dark"] .alert.error { background: rgba(229,57,53,0.15); }
+  [data-theme="dark"] .alert.success { background: rgba(58,125,68,0.15); }
+  .theme-btn { position: fixed; top: 16px; right: 16px; background: var(--cream-dark); border: none; cursor: pointer; width: 38px; height: 38px; border-radius: 50%; font-size: 1rem; transition: background 0.2s; }
+  .built-by { text-align: center; font-size: 0.78rem; color: var(--text-soft); margin-top: 28px; padding-top: 16px; border-top: 1px solid rgba(0,0,0,0.07); letter-spacing: 0.01em; }
+  [data-theme="dark"] .built-by { border-top-color: rgba(255,255,255,0.07); }
+  .built-by span { font-weight: 600; color: var(--green); }
+</style>
+</head>
+<body>
+<button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+<div class="auth-layout">
+  <div class="auth-side">
+    <div class="auth-bg-circles"><span></span><span></span></div>
+    <div class="auth-side-content">
+      <div class="side-food">🥗</div>
+      <h2>Welcome back!</h2>
+      <p>Your personalized meal plans and grocery lists are waiting for you.</p>
+      <div class="side-features">
+        <div class="side-feat">7-day meal plans tailored to your budget</div>
+        <div class="side-feat">Auto-generated shopping lists</div>
+        <div class="side-feat">Local food suggestions by region</div>
+        <div class="side-feat">Budget health tracking</div>
+      </div>
+    </div>
+  </div>
+  <div class="auth-main">
+    <div class="auth-card">
+      <a href="index.html" class="auth-logo"><span class="auth-logo-dot"></span>NutriBudget</a>
+      <h1>Sign In</h1>
+      <p class="auth-sub">Enter your credentials to continue</p>
+      <div class="alert" id="alertBox"></div>
+      <form id="signinForm" novalidate>
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+          <div class="input-error" id="emailError">Please enter a valid email</div>
+        </div>
+        <div class="form-group">
+          <div class="form-row">
+            <label for="password">Password</label>
+            <a href="#" class="forgot">Forgot password?</a>
+          </div>
+          <div class="password-wrap">
+            <input type="password" id="password" placeholder="Your password" autocomplete="current-password">
+            <button type="button" class="eye-btn" onclick="togglePw()" id="eyeBtn">👁️</button>
+          </div>
+          <div class="input-error" id="passwordError">Password is required</div>
+        </div>
+        <button type="submit" class="btn-submit" id="submitBtn">
+          <span id="btnText">Sign In</span>
+          <div class="spinner" id="spinner"></div>
+        </button>
+      </form>
+      <div class="auth-switch">Don't have an account? <a href="signup.html">Create one free</a></div>
+      <div class="built-by">Built by <span>Jegede Minerxx</span></div>
+    </div>
+  </div>
+</div>
+<script src="supabase-client.js"></script>
+<script>
+  function toggleTheme() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('themeBtn').textContent = isDark ? '🌙' : '☀️';
+    localStorage.setItem('theme', isDark ? 'light' : 'dark');
+  }
+  const saved = localStorage.getItem('theme') || 'light';
+  if (saved === 'dark') { document.documentElement.setAttribute('data-theme','dark'); document.getElementById('themeBtn').textContent='☀️'; }
+
+  function togglePw() {
+    const pw = document.getElementById('password');
+    const eye = document.getElementById('eyeBtn');
+    pw.type = pw.type === 'password' ? 'text' : 'password';
+    eye.textContent = pw.type === 'password' ? '👁️' : '🙈';
+  }
+  function showAlert(msg, type) {
+    const box = document.getElementById('alertBox');
+    box.textContent = msg; box.className = 'alert ' + type;
+  }
+  function validate() {
+    let ok = true;
+    const email = document.getElementById('email').value.trim();
+    const pw = document.getElementById('password').value;
+    const emailErr = document.getElementById('emailError');
+    const pwErr = document.getElementById('passwordError');
+    const emailEl = document.getElementById('email');
+    const pwEl = document.getElementById('password');
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      emailErr.classList.add('show'); emailEl.classList.add('error'); ok = false;
+    } else { emailErr.classList.remove('show'); emailEl.classList.remove('error'); }
+    if (!pw) {
+      pwErr.classList.add('show'); pwEl.classList.add('error'); ok = false;
+    } else { pwErr.classList.remove('show'); pwEl.classList.remove('error'); }
+    return ok;
+  }
+  document.getElementById('signinForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    const btn = document.getElementById('submitBtn');
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('btnText');
+    btn.disabled = true; spinner.style.display = 'block'; btnText.textContent = 'Signing in...';
+    try {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const { data, error } = await window._supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      showAlert('Signed in! Redirecting...', 'success');
+      setTimeout(() => window.location.href = 'app.html', 800);
+    } catch (err) {
+      showAlert(err.message || 'Sign in failed. Please try again.', 'error');
+      btn.disabled = false; spinner.style.display = 'none'; btnText.textContent = 'Sign In';
+    }
+  });
+</script>
+</body>
+</html>
